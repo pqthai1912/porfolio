@@ -265,6 +265,14 @@ const PortfolioDashboard: React.FC = () => {
     }
 
     const pickActiveSection = () => {
+      const isAtPageBottom =
+        Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
+
+      if (isAtPageBottom) {
+        setActiveSection(sections[sections.length - 1].id);
+        return;
+      }
+
       const activationLine = Math.min(window.innerHeight * 0.42, 260);
       const currentSection =
         sections.find((section) => {

@@ -124,6 +124,9 @@ test("layout integrity, assets, navigation, and contact links", async ({ page })
     await expect(page).toHaveURL(new RegExp(`#${sectionId}$`));
   }
 
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('.dashboard-nav a[href="#contact"]')).toHaveClass(/active/);
+
   await expect(page.locator('a[href="mailto:thaiphan1912@gmail.com"]').first()).toBeVisible();
   await expect(page.locator('a[href="tel:+84763666147"]').first()).toBeVisible();
   await expect(page.locator('a[href="https://www.linkedin.com/in/pqthai1912/"]').first()).toBeVisible();
