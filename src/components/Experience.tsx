@@ -6,11 +6,10 @@ import { useInView } from "react-intersection-observer";
 
 const Experience: React.FC = () => {
   const achievements = [
-    "Maintained production systems and developed business modules across Laravel and CakePHP applications.",
-    "Improved data integrity through concurrency control, validation-focused UI flows, and careful business logic analysis.",
-    "Analyzed query performance and optimized slow database operations by reviewing execution plans and filtering conditions.",
-    "Supported client-facing issues with root cause analysis, technical investigation, and clear communication of business logic.",
-    "Used AI-assisted workflows for repetitive implementation tasks while manually reviewing, correcting, and optimizing generated code before integration.",
+    "Developed and maintained production business modules using Laravel, CakePHP, MySQL, Docker, and AWS, covering feature delivery, version upgrades, and production issue investigation.",
+    "Investigated client-reported production issues, traced root causes across business workflows and implementation logic, and documented findings to support resolution.",
+    "Onboarded three teammates on business logic, project workflows, and implementation conventions, enabling them to independently handle assigned tasks on a large-scale project in under a month.",
+    "Contributed to maintaining a bug rate below 3% across all four quarters of 2025 by improving test case quality and QA coverage for the Real Estate project.",
   ];
 
   const controls = useAnimation();
@@ -63,8 +62,8 @@ const Experience: React.FC = () => {
           animate={controls}
           variants={contentVariants}
         >
-          <h3>Briswell Viet Nam Co., Ltd | Software Engineer</h3>
-          <span className="period">Apr 2023 - Present</span>
+          <h3>Briswell Viet Nam Co., Ltd | Full-stack Developer</h3>
+          <span className="period">Feb 2023 - Present</span>
           <ul className="experience-points">
             {achievements.map((point) => (
               <li key={point}>{point}</li>

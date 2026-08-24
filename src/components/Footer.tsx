@@ -9,7 +9,7 @@ const Footer: React.FC = () => {
           <div className="footer-column">
             <h3 className="footer-title">Phan Quang Thai</h3>
             <p className="footer-description">
-              Software Engineer with 3 years of full-stack web development experience in PHP, Laravel, CakePHP, and MySQL.
+              Full-stack Developer with 3+ years of experience building and maintaining production web applications with PHP, Laravel, CakePHP, Vue.js, MySQL, Docker, and AWS.
             </p>
           </div>
           
@@ -38,9 +38,9 @@ const Footer: React.FC = () => {
             <h4 className="footer-heading">Contact</h4>
             <div className="social-links">
               <a href="mailto:thaiphan1912@gmail.com">thaiphan1912@gmail.com</a>
-              <a href="tel:0763666147">0763 666 147</a>
+              <a href="tel:+84763666147">+84 763 666 147</a>
               <a href="https://github.com/pqthai1912" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href="https://linkedin.com/in/pqthai1912" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href="https://www.linkedin.com/in/pqthai1912/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </div>
           </div>
         </div>

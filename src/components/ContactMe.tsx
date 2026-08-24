@@ -124,7 +124,7 @@ const ContactMe: React.FC = () => {
               </div>
               <div className="contact-info-content">
                 <h4>Phone</h4>
-                <a href="tel:0763666147">0763 666 147</a>
+                <a href="tel:+84763666147">+84 763 666 147</a>
               </div>
             </div>
             
@@ -150,7 +150,7 @@ const ContactMe: React.FC = () => {
               </div>
               <div className="contact-info-content">
                 <h4>LinkedIn</h4>
-                <a href="https://linkedin.com/in/pqthai1912" target="_blank" rel="noopener noreferrer">linkedin.com/in/pqthai1912</a>
+                <a href="https://www.linkedin.com/in/pqthai1912/" target="_blank" rel="noopener noreferrer">linkedin.com/in/pqthai1912</a>
               </div>
             </div>
           </div>

@@ -50,7 +50,7 @@ const EnglishAbility: React.FC = () => {
           </div>
           <div className="language-card">
             <h3>Japanese</h3>
-            <p>Currently learning (N5)</p>
+            <p>JLPT N5 (Current Learning N4)</p>
           </div>
         </div>
         

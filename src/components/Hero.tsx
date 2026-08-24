@@ -27,13 +27,11 @@ const Hero: React.FC = () => {
         <div className="hero-text">
           <h1>
             <span className="hero-subtitle">Phan Quang Thai</span>
-            <span className="hero-title">Software Engineer.</span>
             <span className="hero-title">Full-stack Developer.</span>
-            <span className="hero-title">Problem Solver.</span>
           </h1>
           
           <p className="hero-description">
-            Building maintainable Laravel and CakePHP systems while strengthening technical ownership and leadership.
+            Building and maintaining production web applications with PHP, Laravel, CakePHP, Vue.js, MySQL, Docker, and AWS.
           </p>
           
           <div className="hero-cta">

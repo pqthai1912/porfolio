@@ -16,6 +16,7 @@ import {
   FaLinkedin,
   FaMapMarkerAlt,
   FaPaperPlane,
+  FaPhone,
   FaServer,
   FaStar,
   FaTrophy,
@@ -33,7 +34,7 @@ type NavItem = {
 type Project = {
   title: string;
   period: string;
-  summary: string;
+  bullets: string[];
   tags: string[];
 };
 
@@ -85,25 +86,34 @@ const profileImages = [
 
 const projects: Project[] = [
   {
+    title: "Employee Evaluation System",
+    period: "Dec 2025 - Present",
+    bullets: [
+      "Translated implementation plans and clarified business requirements into database migrations, backend logic, frontend screens, and test cases.",
+      "Refactored a synchronous 237-page PDF export that exceeded the 30-second POST request timeout into Laravel queued batch jobs, allowing dompdf generation to continue asynchronously and notifying users through an in-app notification bell when the file was ready.",
+      "Used Cursor, OpenAI Codex, and Claude Code to support root cause analysis and implementation, manually reviewing and correcting AI-assisted output before integration and contributing to a project bug rate below 1%.",
+      "Manually reviewed and tested AI-assisted changes against business requirements, existing architecture, performance considerations, and regression risks before integration.",
+    ],
+    tags: ["Laravel", "Vue.js", "Inertia"],
+  },
+  {
     title: "Real Estate Management Platform",
     period: "Apr 2023 - Dec 2025",
-    summary:
-      "Optimized slow SQL queries, resolved S3 pagination behavior, maintained modules, handled upgrades, and prepared root cause analysis reports.",
+    bullets: [
+      "Optimized a slow SQL query by analyzing its execution plan and refining filter conditions, reducing execution time from 30 minutes to 0.3 seconds.",
+      "Corrected S3 object-listing pagination to retrieve objects beyond the first 1,000 results.",
+    ],
     tags: ["CakePHP", "MySQL", "AWS S3"],
   },
   {
     title: "Electric Charger Management System",
     period: "Sep 2023 - Dec 2025",
-    summary:
-      "Applied pessimistic and optimistic locking based on conflict risk, then refined UI flows to prevent invalid stock operations.",
+    bullets: [
+      "Analyzed the use cases and evaluated both pessimistic locking and optimistic locking.",
+      "Applied locking strategies based on update conflict risk: pessimistic locking secures data before an update, while optimistic locking allows concurrent reads and validates the data version before an update.",
+      "Designed UI flows to reduce invalid operations and maintain data integrity during stock-related actions.",
+    ],
     tags: ["Laravel", "jQuery", "MySQL"],
-  },
-  {
-    title: "Employee Evaluation System",
-    period: "Dec 2025 - Present",
-    summary:
-      "Translated implementation plans into migrations, backend logic, Vue screens, test cases, and reviewed AI-generated code before integration.",
-    tags: ["Laravel", "Vue.js", "Inertia"],
   },
 ];
 
@@ -112,21 +122,21 @@ const workExperienceEntries: ResumeEntry[] = [
     title: "Briswell Viet Nam Co., Ltd | Full-stack Developer",
     period: "Feb 2023 - Present",
     bullets: [
-      "Developed and maintained production web applications using Laravel, CakePHP, MySQL, JavaScript, Docker, and AWS services.",
-      "Handled feature development, maintenance, version upgrades, customer support, and root cause analysis for production issues.",
-      "In the 2025 Real Estate project, consistently met the company target of < 3% bug rate across all four quarters by improving test case quality and QA coverage.",
-      "Supported team onboarding by explaining business logic, workflows, and project-specific implementation details.",
+      "Developed and maintained production business modules using Laravel, CakePHP, MySQL, Docker, and AWS, covering feature delivery, version upgrades, and production issue investigation.",
+      "Investigated client-reported production issues, traced root causes across business workflows and implementation logic, and documented findings to support resolution.",
+      "Onboarded three teammates on business logic, project workflows, and implementation conventions, enabling them to independently handle assigned tasks on a large-scale project in under a month.",
+      "Contributed to maintaining a bug rate below 3% across all four quarters of 2025 by improving test case quality and QA coverage for the Real Estate project.",
     ],
   },
 ];
 
-const experienceStack = ["Laravel", "CakePHP", "MySQL", "JavaScript", "Docker", "AWS"];
+const experienceStack = ["PHP", "Laravel", "CakePHP", "MySQL", "Docker", "AWS"];
 
 const experienceHighlights: ExperienceHighlight[] = [
   {
     label: "Production Scope",
-    value: "Web Applications",
-    detail: "Feature development, maintenance, version upgrades, customer support, and RCA.",
+    value: "Business Modules",
+    detail: "Feature delivery, version upgrades, production issue investigation, and documented root cause analysis.",
     icon: <FaServer />,
   },
   {
@@ -137,8 +147,8 @@ const experienceHighlights: ExperienceHighlight[] = [
   },
   {
     label: "Team Context",
-    value: "Onboarding Support",
-    detail: "Explained business logic, workflows, and project-specific implementation details.",
+    value: "3 Teammates",
+    detail: "Enabled independent task ownership on a large-scale project in under one month.",
     icon: <FaUser />,
   },
 ];
@@ -184,7 +194,7 @@ const credentialGroups: CredentialGroup[] = [
       },
       {
         title: "Japanese",
-        meta: "Currently learning (N5)",
+        meta: "JLPT N5 (Current Learning N4)",
       },
     ],
   },
@@ -204,12 +214,17 @@ const skillGroups = [
   {
     title: "Frontend",
     icon: <FaLaptopCode />,
-    items: ["jQuery", "Vue.js"],
+    items: ["Vue.js", "jQuery"],
   },
   {
     title: "Database",
     icon: <FaDatabase />,
     items: ["MySQL", "PostgreSQL"],
+  },
+  {
+    title: "AI-Assisted Development",
+    icon: <FaStar />,
+    items: ["Cursor", "OpenAI Codex", "Claude Code"],
   },
   {
     title: "Tools",
@@ -227,7 +242,14 @@ const achievements = [
   "Reduced a slow query from 30 minutes to 0.3 seconds.",
   "Fixed S3 listing logic beyond the first 1,000 objects.",
   "Designed safer stock operations with locking strategies.",
-  "Reviewed and corrected AI-generated code before integration.",
+  "Reviewed and corrected AI-assisted output before integration, contributing to a project bug rate below 1%.",
+];
+
+const strengths = [
+  "SQL performance tuning",
+  "Root cause analysis",
+  "Business requirements clarification",
+  "Database transactions",
 ];
 
 const PortfolioDashboard: React.FC = () => {
@@ -289,18 +311,23 @@ const PortfolioDashboard: React.FC = () => {
           ))}
         </nav>
 
-        <p className="sidebar-note">Building reliable web systems that keep business data correct.</p>
+        <p className="sidebar-note">
+          <span>Reliable</span>
+          <span>systems.</span>
+          <span>Accurate</span>
+          <span>data.</span>
+        </p>
       </aside>
 
       <section className="dashboard-canvas">
         <article className="dashboard-panel intro-panel" id="home">
-          <div className="intro-meta">Software Engineer & Full-stack Developer</div>
+          <div className="intro-meta">Full-stack Developer</div>
           <p className="intro-name">Phan Quang Thai</p>
           <h1>Portfolio</h1>
           <h2>I build maintainable systems with clear business logic.</h2>
           <p className="intro-copy">
-            Backend-focused Software Engineer with 3 years of full-stack web development
-            experience in PHP, Laravel, CakePHP, MySQL, and production support.
+            Full-stack Developer with 3+ years of experience building and maintaining production
+            web applications using PHP, Laravel, CakePHP, Vue.js, MySQL, Docker, and AWS.
           </p>
 
           <div className="intro-actions">
@@ -346,8 +373,10 @@ const PortfolioDashboard: React.FC = () => {
               <h2>About Me</h2>
             </div>
             <p>
-              I maintain production systems, develop business modules, improve data integrity,
-              analyze query performance, and support clients through root cause analysis.
+              I reduced SQL query execution time from 30 minutes to 0.3 seconds and contributed
+              to maintaining a bug rate below 3% across all four quarters of 2025. My experience
+              includes production issue investigation, root cause analysis, data integrity, and
+              concurrency-sensitive workflows.
             </p>
 
             <ul className="contact-facts">
@@ -358,6 +387,16 @@ const PortfolioDashboard: React.FC = () => {
               <li>
                 <FaEnvelope />
                 <a href="mailto:thaiphan1912@gmail.com">thaiphan1912@gmail.com</a>
+              </li>
+              <li>
+                <FaPhone />
+                <a href="tel:+84763666147">+84 763 666 147</a>
+              </li>
+              <li>
+                <FaLinkedin />
+                <a href="https://www.linkedin.com/in/pqthai1912/" target="_blank" rel="noopener noreferrer">
+                  linkedin.com/in/pqthai1912
+                </a>
               </li>
               <li>
                 <FaGithub />
@@ -465,7 +504,11 @@ const PortfolioDashboard: React.FC = () => {
                 <div className="project-body">
                   <time>{project.period}</time>
                   <h3>{project.title}</h3>
-                  <p>{project.summary}</p>
+                  <ul className="project-points">
+                    {project.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
                   <div className="mini-tags">
                     {project.tags.map((tag) => (
                       <span key={tag}>{tag}</span>
@@ -499,22 +542,10 @@ const PortfolioDashboard: React.FC = () => {
             ))}
           </div>
 
-          <div className="skill-bars">
-            <div>
-              <span>Problem Solving</span>
-              <strong>95%</strong>
-            </div>
-            <progress value="95" max="100" />
-            <div>
-              <span>System Design</span>
-              <strong>90%</strong>
-            </div>
-            <progress value="90" max="100" />
-            <div>
-              <span>Communication</span>
-              <strong>88%</strong>
-            </div>
-            <progress value="88" max="100" />
+          <div className="strength-list" aria-label="Professional strengths">
+            {strengths.map((strength) => (
+              <span key={strength}>{strength}</span>
+            ))}
           </div>
         </article>
 
@@ -549,7 +580,7 @@ const PortfolioDashboard: React.FC = () => {
           </a>
 
           <div className="social-list">
-            <a href="https://linkedin.com/in/pqthai1912" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.linkedin.com/in/pqthai1912/" target="_blank" rel="noopener noreferrer">
               <FaLinkedin />
               LinkedIn
             </a>

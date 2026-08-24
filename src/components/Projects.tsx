@@ -15,15 +15,26 @@ type Project = {
 
 const projects: Project[] = [
   {
+    title: "Employee Evaluation System",
+    period: "Dec 2025 - Present",
+    description:
+      "Built an employee evaluation system by translating implementation plans and clarifying business requirements into database migrations, backend logic, frontend screens, and test cases.",
+    technologies: "PHP, Laravel, Inertia.js, Vue.js, MySQL, dompdf",
+    highlights: [
+      "Refactored a synchronous 237-page PDF export that exceeded the 30-second POST request timeout into Laravel queued batch jobs, allowing dompdf generation to continue asynchronously and notifying users through an in-app notification bell when the file was ready.",
+      "Used Cursor, OpenAI Codex, and Claude Code to support root cause analysis and implementation, manually reviewing and correcting AI-assisted output before integration and contributing to a project bug rate below 1%.",
+      "Manually reviewed and tested AI-assisted changes against business requirements, existing architecture, performance considerations, and regression risks before integration.",
+    ],
+  },
+  {
     title: "Real Estate Management Platform",
     period: "Apr 2023 - Dec 2025",
     description:
-      "Maintained and enhanced a production real estate management platform, with a focus on module stability, performance, and client support.",
+      "Improved the performance and S3 object retrieval behavior of a production real estate management platform.",
     technologies: "PHP, CakePHP, jQuery, MySQL, Docker, Amazon S3",
     highlights: [
-      "Optimized slow SQL queries by reviewing execution plans and improving filtering conditions, reducing query execution time from 30 minutes to 0.3 seconds.",
-      "Investigated S3 object listing behavior, identified the pagination and continuation issue, and adjusted retrieval logic to process objects beyond the first 1,000 results.",
-      "Maintained and enhanced existing modules, handled version upgrades, and provided root cause analysis reports for client-side issues.",
+      "Optimized a slow SQL query by analyzing its execution plan and refining filter conditions, reducing execution time from 30 minutes to 0.3 seconds.",
+      "Corrected S3 object-listing pagination to retrieve objects beyond the first 1,000 results.",
     ],
   },
   {
@@ -34,20 +45,8 @@ const projects: Project[] = [
     technologies: "PHP, Laravel, jQuery, MySQL, Amazon S3",
     highlights: [
       "Analyzed use cases and evaluated both pessimistic locking and optimistic locking strategies.",
-      "Applied locking strategies based on update conflict risk: pessimistic locking secures data before updates, while optimistic locking allows concurrent reads and validates data versions before updates.",
+      "Applied locking strategies based on update conflict risk: pessimistic locking secures data before an update, while optimistic locking allows concurrent reads and validates the data version before an update.",
       "Designed UI flows to reduce invalid operations and maintain data integrity during stock-related actions.",
-    ],
-  },
-  {
-    title: "Employee Evaluation System",
-    period: "Dec 2025 - Present",
-    description:
-      "Building an employee evaluation system by translating implementation plans into backend logic, database changes, frontend screens, and test coverage.",
-    technologies: "PHP, Laravel, Inertia.js, Vue.js, MySQL",
-    highlights: [
-      "Read and analyzed implementation plans, clarified business logic, and broke requirements into database migrations, backend logic, frontend screens, and test cases.",
-      "Used AI-assisted workflows to speed up implementation, generate initial code ideas, and support repetitive development tasks.",
-      "Reviewed AI-generated code manually, provided technical feedback, corrected logic, and optimized code quality before integration.",
     ],
   },
 ];

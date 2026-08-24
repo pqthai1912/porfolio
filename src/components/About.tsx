@@ -87,9 +87,9 @@ const About: React.FC = () => {
       <div className="container">
         <div className="about-headline">
           <h6>About Me</h6>
-          <h2>Backend-focused Software Engineer</h2>
+          <h2>Full-stack Developer</h2>
           <p className="tagline">
-            Full-stack web development experience with strong PHP, Laravel, CakePHP, and database foundations
+            3+ years of experience building and maintaining production web applications
           </p>
         </div>
         
@@ -118,7 +118,7 @@ const About: React.FC = () => {
           
           <div className="about-text">
             <p>
-              Software Engineer with 3 years of full-stack web development experience, specializing in PHP, Laravel, CakePHP, and MySQL. Experienced in maintaining production systems, developing business modules, improving data integrity, analyzing query performance, and supporting clients through root cause analysis.
+              Full-stack Developer with 3+ years of experience using PHP, Laravel, CakePHP, Vue.js, MySQL, Docker, and AWS. Reduced SQL query execution time from 30 minutes to 0.3 seconds and contributed to maintaining a bug rate below 3% across all four quarters of 2025. Experienced in production issue investigation, root cause analysis, data integrity, and concurrency-sensitive workflows.
             </p>
             
             <p>

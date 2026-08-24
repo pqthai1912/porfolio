@@ -20,11 +20,15 @@ const skillGroups: SkillGroup[] = [
   },
   {
     title: "Frontend",
-    items: ["jQuery", "Vue.js"],
+    items: ["Vue.js", "jQuery"],
   },
   {
     title: "Databases",
     items: ["MySQL", "PostgreSQL"],
+  },
+  {
+    title: "AI-Assisted Development",
+    items: ["Cursor", "OpenAI Codex", "Claude Code"],
   },
   {
     title: "Tools & Platforms",
@@ -33,6 +37,15 @@ const skillGroups: SkillGroup[] = [
   {
     title: "Cloud (AWS)",
     items: ["S3", "Lambda", "Secrets Manager", "IAM roles"],
+  },
+  {
+    title: "Strengths",
+    items: [
+      "SQL performance tuning",
+      "Root cause analysis",
+      "Business requirements clarification",
+      "Database transactions",
+    ],
   },
   {
     title: "Soft Skills",
