@@ -74,7 +74,7 @@ const stats = [
   { value: "3+", label: "Years Experience", icon: <FaCode /> },
   { value: "3", label: "Core Systems", icon: <FaBriefcase /> },
   { value: "0.3s", label: "SQL Query Result", icon: <FaDatabase /> },
-  { value: "AI", label: "Assisted Workflow", icon: <FaStar /> },
+  { value: "< 3%", label: "2025 Real Estate Bug Rate", icon: <FaTrophy /> },
 ];
 
 const profileImages = [
@@ -87,12 +87,11 @@ const profileImages = [
 const projects: Project[] = [
   {
     title: "Employee Evaluation System",
-    period: "Dec 2025 - Present",
+    period: "Joined Dec 2025",
     bullets: [
       "Translated implementation plans and clarified business requirements into database migrations, backend logic, frontend screens, and test cases.",
       "Refactored a synchronous 237-page PDF export that exceeded the 30-second POST request timeout into Laravel queued batch jobs, allowing dompdf generation to continue asynchronously and notifying users through an in-app notification bell when the file was ready.",
-      "Used Cursor, OpenAI Codex, and Claude Code to support root cause analysis and implementation, manually reviewing and correcting AI-assisted output before integration and contributing to a project bug rate below 1%.",
-      "Manually reviewed and tested AI-assisted changes against business requirements, existing architecture, performance considerations, and regression risks before integration.",
+      "Used Cursor, OpenAI Codex, and Claude Code for root cause analysis and implementation. Reviewed and tested AI-assisted changes against business requirements and regression risks before integration, contributing to a project bug rate below 1%.",
     ],
     tags: ["Laravel", "Vue.js", "Inertia"],
   },
@@ -120,12 +119,13 @@ const projects: Project[] = [
 const workExperienceEntries: ResumeEntry[] = [
   {
     title: "Briswell Viet Nam Co., Ltd | Full-stack Developer",
-    period: "Feb 2023 - Present",
+    period: "Feb 2023 - Oct 2026",
     bullets: [
-      "Developed and maintained production business modules using Laravel, CakePHP, MySQL, Docker, and AWS, covering feature delivery, version upgrades, and production issue investigation.",
+      "Clarified business requirements, prepared test cases, and verified that implemented features met the requirements.",
       "Investigated client-reported production issues, traced root causes across business workflows and implementation logic, and documented findings to support resolution.",
-      "Onboarded three teammates on business logic, project workflows, and implementation conventions, enabling them to independently handle assigned tasks on a large-scale project in under a month.",
       "Contributed to maintaining a bug rate below 3% across all four quarters of 2025 by improving test case quality and QA coverage for the Real Estate project.",
+      "Developed and maintained production business modules using Laravel, CakePHP, MySQL, Docker, and AWS, covering feature delivery and version upgrades.",
+      "Onboarded three teammates on business logic, project workflows, and implementation conventions, enabling them to independently handle assigned tasks on a large-scale project in under a month.",
     ],
   },
 ];
@@ -140,9 +140,9 @@ const experienceHighlights: ExperienceHighlight[] = [
     icon: <FaServer />,
   },
   {
-    label: "Quality Signal",
+    label: "Software Quality",
     value: "< 3% Bug Rate",
-    detail: "2025 Real Estate project target met across all four quarters with stronger test cases and QA coverage.",
+    detail: "Real Estate project bug rate stayed below 3% in all four quarters of 2025.",
     icon: <FaTrophy />,
   },
   {
@@ -202,6 +202,22 @@ const credentialGroups: CredentialGroup[] = [
 
 const skillGroups = [
   {
+    title: "Software Quality",
+    icon: <FaTrophy />,
+    items: [
+      "Requirements analysis",
+      "Test case preparation",
+      "Functional testing",
+      "Debugging",
+      "Root cause analysis",
+    ],
+  },
+  {
+    title: "Databases",
+    icon: <FaDatabase />,
+    items: ["SQL", "MySQL", "PostgreSQL", "SQL data validation"],
+  },
+  {
     title: "Languages",
     icon: <FaCode />,
     items: ["PHP", "JavaScript"],
@@ -215,11 +231,6 @@ const skillGroups = [
     title: "Frontend",
     icon: <FaLaptopCode />,
     items: ["Vue.js", "jQuery"],
-  },
-  {
-    title: "Database",
-    icon: <FaDatabase />,
-    items: ["MySQL", "PostgreSQL"],
   },
   {
     title: "AI-Assisted Development",
@@ -247,8 +258,6 @@ const achievements = [
 
 const strengths = [
   "SQL performance tuning",
-  "Root cause analysis",
-  "Business requirements clarification",
   "Database transactions",
 ];
 
@@ -329,14 +338,11 @@ const PortfolioDashboard: React.FC = () => {
 
       <section className="dashboard-canvas">
         <article className="dashboard-panel intro-panel" id="home">
-          <div className="intro-meta">Full-stack Developer</div>
           <p className="intro-name">Phan Quang Thai</p>
           <h1>Portfolio</h1>
-          <h2>I build maintainable systems with clear business logic.</h2>
-          <p className="intro-copy">
-            Full-stack Developer with 3+ years of experience building and maintaining production
-            web applications using PHP, Laravel, CakePHP, Vue.js, MySQL, Docker, and AWS.
-          </p>
+          <h2>
+            Software Engineer | 3+ Years in PHP/Laravel | SQL, Debugging &amp; Software Quality | Exploring AI &amp; QA/QC
+          </h2>
 
           <div className="intro-actions">
             <a href="#projects" className="dashboard-button">
@@ -381,10 +387,15 @@ const PortfolioDashboard: React.FC = () => {
               <h2>About Me</h2>
             </div>
             <p>
-              I reduced SQL query execution time from 30 minutes to 0.3 seconds and contributed
-              to maintaining a bug rate below 3% across all four quarters of 2025. My experience
-              includes production issue investigation, root cause analysis, data integrity, and
-              concurrency-sensitive workflows.
+              I spent nearly four years as a Full-stack Developer at Briswell Vietnam, building and
+              maintaining business applications with PHP, Laravel, CakePHP, Vue.js, and MySQL.
+              My work included clarifying requirements, preparing test cases, investigating production
+              defects, and checking data with SQL.
+            </p>
+            <p>
+              I found that I particularly enjoy tracing defects to their root cause and verifying
+              that features behave as expected. That experience led me to explore QA/QC alongside
+              backend development. I’m also exploring practical uses of AI in software development.
             </p>
 
             <ul className="contact-facts">
@@ -579,8 +590,8 @@ const PortfolioDashboard: React.FC = () => {
             <h2>Let's Connect</h2>
           </div>
           <p>
-            Open to engineering opportunities where I can keep growing technical ownership
-            and contribute to reliable business systems.
+            Open to PHP/Laravel and software testing opportunities where I can apply my experience
+            with business applications, SQL, and production debugging.
           </p>
 
           <a href="mailto:thaiphan1912@gmail.com" className="dashboard-button wide">
