@@ -87,11 +87,11 @@ const profileImages = [
 const projects: Project[] = [
   {
     title: "Employee Evaluation System",
-    period: "Joined Dec 2025",
+    period: "Dec 2025 - Sep 2026",
     bullets: [
       "Translated implementation plans and clarified business requirements into database migrations, backend logic, frontend screens, and test cases.",
       "Refactored a synchronous 237-page PDF export that exceeded the 30-second POST request timeout into Laravel queued batch jobs, allowing dompdf generation to continue asynchronously and notifying users through an in-app notification bell when the file was ready.",
-      "Used Cursor, OpenAI Codex, and Claude Code for root cause analysis and implementation. Reviewed and tested AI-assisted changes against business requirements and regression risks before integration, contributing to a project bug rate below 1%.",
+      "Used Cursor, OpenAI Codex, and Claude Code for coding and debugging. Reviewed, corrected, and tested generated code against requirements, architecture, performance constraints, and regression risks before integration.",
     ],
     tags: ["Laravel", "Vue.js", "Inertia"],
   },
@@ -121,10 +121,9 @@ const workExperienceEntries: ResumeEntry[] = [
     title: "Briswell Viet Nam Co., Ltd | Full-stack Developer",
     period: "Feb 2023 - Oct 2026",
     bullets: [
-      "Clarified business requirements, prepared test cases, and verified that implemented features met the requirements.",
+      "Developed and maintained full-stack applications using PHP, Laravel, CakePHP, Vue.js, JavaScript, and MySQL, from requirements analysis through testing and production support.",
       "Investigated client-reported production issues, traced root causes across business workflows and implementation logic, and documented findings to support resolution.",
       "Contributed to maintaining a bug rate below 3% across all four quarters of 2025 by improving test case quality and QA coverage for the Real Estate project.",
-      "Developed and maintained production business modules using Laravel, CakePHP, MySQL, Docker, and AWS, covering feature delivery and version upgrades.",
       "Onboarded three teammates on business logic, project workflows, and implementation conventions, enabling them to independently handle assigned tasks on a large-scale project in under a month.",
     ],
   },
@@ -194,7 +193,7 @@ const credentialGroups: CredentialGroup[] = [
       },
       {
         title: "Japanese",
-        meta: "JLPT N5 (Current Learning N4)",
+        meta: "JLPT N4 | Studying toward N3",
       },
     ],
   },
@@ -202,12 +201,13 @@ const credentialGroups: CredentialGroup[] = [
 
 const skillGroups = [
   {
-    title: "Software Quality",
+    title: "Development",
     icon: <FaTrophy />,
     items: [
       "Requirements analysis",
       "Test case preparation",
-      "Functional testing",
+      "Testing",
+      "Code review",
       "Debugging",
       "Root cause analysis",
     ],
@@ -215,27 +215,27 @@ const skillGroups = [
   {
     title: "Databases",
     icon: <FaDatabase />,
-    items: ["SQL", "MySQL", "PostgreSQL", "SQL data validation"],
+    items: ["MySQL", "PostgreSQL", "SQL optimization"],
   },
   {
-    title: "Languages",
+    title: "Other Tools",
     icon: <FaCode />,
-    items: ["PHP", "JavaScript"],
+    items: ["Google AppSheet", "Google Apps Script"],
   },
   {
     title: "Backend",
     icon: <FaServer />,
-    items: ["Laravel", "CakePHP"],
+    items: ["PHP", "Laravel", "CakePHP", "RESTful APIs", "Node.js", "Express.js"],
   },
   {
     title: "Frontend",
     icon: <FaLaptopCode />,
-    items: ["Vue.js", "jQuery"],
+    items: ["JavaScript", "Vue.js", "HTML", "CSS", "jQuery"],
   },
   {
     title: "AI-Assisted Development",
     icon: <FaStar />,
-    items: ["Cursor", "OpenAI Codex", "Claude Code"],
+    items: ["ChatGPT", "Cursor", "OpenAI Codex", "Claude Code", "Antigravity"],
   },
   {
     title: "Tools",
@@ -253,7 +253,7 @@ const achievements = [
   "Reduced a slow query from 30 minutes to 0.3 seconds.",
   "Fixed S3 listing logic beyond the first 1,000 objects.",
   "Designed safer stock operations with locking strategies.",
-  "Reviewed and corrected AI-assisted output before integration, contributing to a project bug rate below 1%.",
+  "Moved a 237-page PDF export to Laravel background jobs so users could receive a notification when their report was ready.",
 ];
 
 const strengths = [
@@ -341,7 +341,7 @@ const PortfolioDashboard: React.FC = () => {
           <p className="intro-name">Phan Quang Thai</p>
           <h1>Portfolio</h1>
           <h2>
-            Software Engineer | 3+ Years in PHP/Laravel | SQL, Debugging &amp; Software Quality | Exploring AI &amp; QA/QC
+            PHP Full-stack Developer | 3+ Years with Laravel, CakePHP, Vue.js and MySQL
           </h2>
 
           <div className="intro-actions">
@@ -350,6 +350,9 @@ const PortfolioDashboard: React.FC = () => {
             </a>
             <a href="#contact" className="dashboard-button ghost">
               Contact Me <FaPaperPlane />
+            </a>
+            <a href={getPublicImageUrl("/CV_PhanQuangThai_PHP_202612.pdf")} download className="dashboard-button ghost">
+              Download CV (PDF)
             </a>
           </div>
 
@@ -393,9 +396,9 @@ const PortfolioDashboard: React.FC = () => {
               defects, and checking data with SQL.
             </p>
             <p>
-              I found that I particularly enjoy tracing defects to their root cause and verifying
-              that features behave as expected. That experience led me to explore QA/QC alongside
-              backend development. I’m also exploring practical uses of AI in software development.
+              I use Cursor, OpenAI Codex, and Claude Code to investigate production issues and
+              develop features. I review and test the resulting changes before integration.
+              I’m studying Japanese to work with Japanese development teams.
             </p>
 
             <ul className="contact-facts">
@@ -590,8 +593,7 @@ const PortfolioDashboard: React.FC = () => {
             <h2>Let's Connect</h2>
           </div>
           <p>
-            Open to PHP/Laravel and software testing opportunities where I can apply my experience
-            with business applications, SQL, and production debugging.
+            Open to PHP full-stack roles where I can build business applications, improve SQL performance, and investigate production issues.
           </p>
 
           <a href="mailto:thaiphan1912@gmail.com" className="dashboard-button wide">
