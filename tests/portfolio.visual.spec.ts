@@ -186,3 +186,10 @@ test("layout integrity, assets, navigation, and contact links", async ({
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
+
+test("engineer visual baseline", async ({ page }) => {
+  await openStablePortfolio(page);
+  await page.locator(".audience button").last().click();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("engineer.png", { fullPage: true });
+});

@@ -44,7 +44,7 @@
   position: relative;
   margin-top: -18px;
 }
-.metrics div {
+.metrics button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,7 +52,7 @@
   font-size: clamp(14px, 1.2vw, 18px);
   padding: 0 8px;
 }
-.metrics div + div {
+.metrics button + button {
   border-left: 1px solid var(--line);
 }
 .metrics b,
@@ -361,7 +361,7 @@ footer p {
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
-  .metrics div:nth-child(3) {
+  .metrics button:nth-child(3) {
     border: 0;
   }
   .work summary {
@@ -502,9 +502,7 @@ footer p {
     z-index: 5;
     border-top: 1px solid var(--line);
   }
-  .metrics {
-    display: none;
-  }
+
   .work {
     padding: 16px;
   }
@@ -640,5 +638,272 @@ footer p {
   }
   #projects .section-bar {
     gap: 8px;
+  }
+}
+
+.available {
+  font-size: 0.9rem;
+  color: #a5eed4;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 4px 0 10px;
+  font-weight: 600;
+}
+.available:before {
+  content: "";
+  background: #77dfab;
+  box-shadow: 0 0 0 4px #70e6a822;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.metrics button:hover span,
+.work summary:hover,
+.lab h3 button:hover,
+.evidence > button:hover {
+  color: var(--blue);
+}
+.work summary b {
+  display: block;
+  flex: 1;
+}
+.work em {
+  font-size: 0.88rem;
+  line-height: 1.42;
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 400;
+  display: block;
+  margin-top: 6px;
+}
+.work summary span {
+  max-width: 32%;
+  text-align: right;
+}
+.quality {
+  border-left: 3px solid var(--gold);
+  padding: 0 0 0 22px;
+  margin: 32px 0 6px;
+}
+.quality h3 {
+  font-size: 1.22rem;
+}
+.quality p {
+  margin: 8px 0;
+  max-width: 90ch;
+}
+.proof,
+.queue-options {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.queue-options {
+  margin: 14px 0;
+  font-size: 0.9rem;
+}
+.queue-options input {
+  accent-color: var(--gold);
+  height: 17px;
+  width: 17px;
+  vertical-align: middle;
+}
+.timeline {
+  list-style: none;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+  font-size: 0.87rem;
+  line-height: 1.85;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.layer span {
+  width: max-content;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.layer {
+  margin-right: 24%;
+}
+.simulation details[open] p {
+  line-height: 1.65;
+}
+.demo .source-label {
+  margin: 0 0 14px;
+  font-weight: 650;
+}
+.lab .demo {
+  border: 0;
+  border-radius: 10px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+.lab h3 .accent {
+  font-size: 0.85em;
+}
+.lab .switch {
+  border-color: transparent;
+  background: var(--bg);
+}
+.evidence .link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.evidence .link svg {
+  font-size: 1rem;
+}
+.shade {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100dvh;
+  background: #010914aa;
+}
+body:has(.shade) {
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .dashboard-nav.open {
+    left: auto;
+    right: 0;
+    width: min(340px, 92vw);
+    border-radius: 0 0 0 16px;
+    box-shadow: 0 12px 32px #0004;
+    padding: 14px 22px 24px;
+  }
+  .dashboard-nav.open a {
+    padding: 13px 6px;
+  }
+}
+@media (max-width: 720px) {
+  .available {
+    font-size: clamp(11px, 2.9vw, 14px);
+    margin: 0 0 10px 4px;
+    gap: 7px;
+  }
+  .audience {
+    margin-bottom: 15px;
+  }
+  .intro p {
+    font-size: clamp(13px, 3.65vw, 18px);
+    line-height: 1.35;
+  }
+  .intro h2 {
+    margin-top: 5px;
+  }
+  .portrait {
+    top: 94px;
+    height: min(67vw, calc(100% - 150px));
+    mask-image: linear-gradient(black 64%, transparent 98%);
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 4px 0;
+    margin-top: 0;
+  }
+  .metrics button {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-content: center;
+    gap: 2px 8px;
+    padding: 12px 4px;
+    text-align: center;
+  }
+  .metrics button:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .metrics button span {
+    grid-column: 1/-1;
+    font-size: 0.8rem;
+  }
+  .metrics b {
+    font-size: 1.27rem;
+  }
+  .metrics svg {
+    font-size: 1.08rem;
+    justify-self: end;
+  }
+  .work summary b {
+    font-size: 1rem;
+  }
+  .quality {
+    padding-left: 15px;
+  }
+  .lab .demo {
+    padding: 10px 4px;
+  }
+}
+
+.sql-example {
+  font-size: 0.92rem;
+  margin: 15px 0 4px;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.sql-example code {
+  display: block;
+  color: var(--blue);
+  font-size: 0.9em;
+  line-height: 1.65;
+  padding: 10px 0;
+}
+.sql-example b {
+  color: var(--gold);
+}
+.lab h3 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+main [tabindex="-1"]:focus {
+  outline: none;
+}
+main [tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--blue);
+}
+@media (max-width: 720px) {
+  .layer span {
+    white-space: nowrap;
+  }
+  .intro p {
+    max-width: 53%;
+  }
+}
+
+.lab {
+  position: relative;
+}
+.lab-anchor {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  color: var(--blue);
+  padding: 5px 10px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.lab:has(.lab-anchor) h3 {
+  padding-right: 35px;
+}
+@media (max-width: 900px) {
+  .lab-anchor {
+    position: static;
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 3px 0;
+  }
+  .lab-anchor:after {
+    content: " URL";
+    font-size: 0.84rem;
+  }
+  .lab:has(.lab-anchor) h3 {
+    padding: 0;
   }
 }

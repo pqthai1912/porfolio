@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { profile, type Translate } from "./profile";
-import { FiPlay, FiCheckCircle, FiGithub } from "react-icons/fi";
+import { labIds, profile, type Translate } from "./profile";
+import { FiPlay, FiCheckCircle, FiGithub, FiLink2 } from "react-icons/fi";
 const media = import.meta.env.BASE_URL + "e5/";
 type DemoProps = { t: Translate };
 function Training({ t }: DemoProps) {
@@ -233,7 +233,7 @@ function Meeting({ t }: DemoProps) {
 }
 const demos = [Training, Benchmark, Invoice, Meeting];
 const architecture = [
-  ["UI / REST", "Laravel 13", "MySQL", "PHPUnit"],
+  ["UI / REST", "Laravel 13", "SQLite / MySQL", "PHPUnit"],
   ["k6", "HTTP", "Node.js / Laravel", "p95 · p99"],
   ["PDFium", "Windows OCR", "FastAPI", "SQLite / MySQL"],
   ["WAV", "Faster-Whisper", "Speaker ID", "HY-MT1.5", "VI"],
@@ -242,14 +242,58 @@ function Project({ t, i }: { t: Translate; i: number }) {
   const item = profile(t).labs[i],
     Demo = demos[i];
   const [tab, set] = useState(0);
+  const descriptions = [
+    t(
+      "Laravel · Browse users and open the create form",
+      "Laravel · ユーザー一覧と登録フォーム",
+      "Laravel · Danh sách và biểu mẫu thêm người dùng",
+    ),
+    t(
+      "k6 · Live CLI output, 10 s smoke test on Node.js",
+      "k6 · Node.jsでの10秒間のスモークテスト",
+      "k6 · Đầu ra CLI từ smoke test 10 giây với Node.js",
+    ),
+    t(
+      "Invoice · Extract PDF fields, edit and approve",
+      "請求書 · PDF抽出、修正、承認",
+      "Hóa đơn · Trích xuất trường PDF, sửa và duyệt",
+    ),
+    t(
+      "Interpreter · Set up the meeting and participants",
+      "会議通訳 · 会議と参加者の設定",
+      "Thông dịch · Thiết lập cuộc họp và người tham dự",
+    ),
+  ];
+  const evidence = [
+    t(
+      "Login, access rules, data validation and organization isolation. Two Excel test suites accompany the API and UI.",
+      "認証・権限・入力検証・組織間分離。APIと画面のテスト仕様書は2冊です。",
+      "Đăng nhập, phân quyền, kiểm tra đầu vào và cách ly tổ chức. Hai bộ test Excel cho API và giao diện.",
+    ),
+    t(
+      "02-load · 30 s ramp-up, 3 min hold, 30 s ramp-down. Separate local smoke check on Node.js, 1 VU for 30 s · 58 requests, 0 HTTP failures.",
+      "02-load · 30秒増加、3分維持、30秒減少。別のNode.js確認では1 VU、30秒、58リクエスト、HTTP失敗0件。",
+      "02-load · Tăng tải 30 giây, giữ 3 phút, giảm 30 giây. Smoke test riêng với Node.js · 1 VU, 30 giây, 58 yêu cầu, 0 lỗi HTTP.",
+    ),
+    t(
+      "Sample PDF → extraction → manual correction → approval. The demo uses a deliberately mismatched invoice number.",
+      "サンプルPDFから抽出・修正・承認。デモでは意図的に請求書番号を変えています。",
+      "PDF mẫu → trích xuất → sửa thủ công → duyệt. Demo cố tình cho số hóa đơn lệch để thử thao tác sửa.",
+    ),
+    t(
+      "David and Laura · English sample with prepared JP and VI captions. Audio stays on your device.",
+      "DavidとLauraの英語音声。日越字幕は作成済みです。",
+      "Giọng mẫu tiếng Anh của David và Laura kèm phụ đề Nhật và Việt soạn sẵn.",
+    ),
+  ];
   const checks = [
     "18 tests · 114 assertions · 2 Excel workbooks",
     "02-load · p95 < 300 ms · p99 < 1000 ms · artisan serve ✕",
     "19 tests · 7 " + t("fields", "項目", "trường"),
     t(
-      "Sample WAV · speaker changes and timed captions",
-      "サンプル音声 · 話者交代と字幕",
-      "WAV mẫu · đổi người nói và thời gian phụ đề",
+      "5 tests · speaker changes and timed captions",
+      "5テスト · 話者交代と字幕",
+      "5 bài kiểm thử · chuyển người nói và phụ đề",
     ),
   ];
   return (
@@ -268,7 +312,31 @@ function Project({ t, i }: { t: Translate; i: number }) {
       </div>
       <div className="demo">
         {tab === 0 ? (
-          <Demo t={t} />
+          <>
+            <small className="source-label">
+              {
+                [
+                  t("Test replay", "テスト再現", "Phát lại kiểm thử"),
+                  t(
+                    "Measured results · Windows",
+                    "実測値 · Windows",
+                    "Số đo thực tế · Windows",
+                  ),
+                  t(
+                    "Simulation · sample invoice",
+                    "操作例 · 請求書",
+                    "Mô phỏng · hóa đơn mẫu",
+                  ),
+                  t(
+                    "Sample recording · prepared captions",
+                    "音声サンプル · 作成済み字幕",
+                    "Ghi âm mẫu · phụ đề soạn sẵn",
+                  ),
+                ][i]
+              }
+            </small>
+            <Demo t={t} />
+          </>
         ) : tab === 1 ? (
           <>
             <small>{item.stack}</small>
@@ -282,6 +350,7 @@ function Project({ t, i }: { t: Translate; i: number }) {
         ) : tab === 2 ? (
           <>
             <strong>{checks[i]}</strong>
+            <p>{evidence[i]}</p>
             <p>{item.detail}</p>
             {item.url && (
               <a className="link" href={item.url}>
@@ -306,7 +375,9 @@ function Project({ t, i }: { t: Translate; i: number }) {
                 alt={item.title}
               />
             </a>
+            <strong>{descriptions[i]}</strong>
             <video
+              aria-label={descriptions[i]}
               controls
               muted
               playsInline
@@ -335,7 +406,7 @@ export function Lab({
 }: DemoProps & {
   engineer: boolean;
   active: number | null;
-  choose: (n: number | null) => void;
+  choose: (n: number) => void;
 }) {
   const { labs } = profile(t);
   const [compact, set] = useState(
@@ -382,6 +453,27 @@ export function Lab({
                 )}
               </h3>
               <p>{x.summary}</p>
+              {expanded && (
+                <a
+                  className="lab-anchor"
+                  href={
+                    "?view=" +
+                    (engineer ? "engineer" : "recruiter") +
+                    "&lang=" +
+                    t("en", "ja", "vi") +
+                    "&project=" +
+                    labIds[i] +
+                    "#lab"
+                  }
+                  aria-label={
+                    t("Direct link", "直接リンク", "Liên kết trực tiếp") +
+                    " · " +
+                    x.title
+                  }
+                >
+                  <FiLink2 />
+                </a>
+              )}
               {expanded && <Project t={t} i={i} />}
             </article>
           );

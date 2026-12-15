@@ -12,6 +12,7 @@ import {
 } from "react-icons/fi";
 import {
   caseIds,
+  labIds,
   translate,
   profile,
   languages,
@@ -27,8 +28,7 @@ import "./PortfolioDashboard.css";
 import "./E5.css";
 
 const params = new URLSearchParams(location.search);
-const portrait =
-  ["a", "b", "c"].find((p) => p === params.get("portrait")) ?? "a";
+const portrait = "a";
 const art = import.meta.env.BASE_URL + "e4/";
 export default function PortfolioDashboard() {
   const [lang, setLang] = useState<Language>(
@@ -49,19 +49,109 @@ export default function PortfolioDashboard() {
     const i = caseIds.indexOf(params.get("case") ?? "");
     return i >= 0 ? i : engineer ? 0 : null;
   });
+  const [lab, setLab] = useState<number | null>(null);
   useEffect(() => {
-    if (params.has("case"))
-      requestAnimationFrame(() =>
-        document.getElementById("simulation")?.scrollIntoView(),
+    const restore = () => {
+      setMenu(false);
+      const q = new URLSearchParams(location.search);
+      const id = location.hash.slice(1);
+      const code = caseIds.indexOf(q.get("case") ?? "");
+      const project = labIds.indexOf(q.get("project") ?? "");
+      const technical =
+        (q.get("view") ?? localStorage.getItem("view")) === "engineer";
+      setEngineer(technical);
+      setLang(
+        language(q.get("lang")) ??
+          language(localStorage.getItem("language")) ??
+          "en",
       );
+      setSelected(code >= 0 ? code : technical ? 0 : null);
+      setLab(project >= 0 ? project : null);
+      const target =
+        project >= 0 && (!id || id === "lab")
+          ? "lab-" + project
+          : id || (code >= 0 ? "simulation" : "home");
+      requestAnimationFrame(() =>
+        document
+          .getElementById(target)
+          ?.scrollIntoView({ behavior: "instant" }),
+      );
+    };
+    const init = new URL(location.href);
+    if (!init.searchParams.has("view")) {
+      init.searchParams.set(
+        "view",
+        localStorage.getItem("view") === "engineer" ? "engineer" : "recruiter",
+      );
+      history.replaceState(null, "", init);
+    }
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => {
+      history.scrollRestoration = previous;
+      window.removeEventListener("popstate", restore);
+    };
   }, []);
+  function navigate(id: string, project?: number) {
+    const url = new URL(location.href);
+    url.searchParams.delete("case");
+    url.searchParams.delete("project");
+    if (project !== undefined && project >= 0)
+      url.searchParams.set("project", labIds[project]);
+    url.hash = id;
+    if (location.href !== url.href) history.pushState(null, "", url);
+    setMenu(false);
+    if (project !== undefined) setLab(project);
+    if (project === -1) return;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(
+        project !== undefined ? "lab-" + project : id,
+      );
+      if (!el) return;
+      el.tabIndex = -1;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView();
+    });
+  }
+  useEffect(() => {
+    if (!menu) return;
+    const nav = document.getElementById("nav")!;
+    nav.querySelector("a")?.focus();
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const links = Array.from(nav.querySelectorAll("a"));
+      const first = links[0],
+        last = links[links.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      }
+      if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    const closeWide = () => {
+      if (innerWidth > 900) setMenu(false);
+    };
+    document.addEventListener("keydown", trap);
+    window.addEventListener("resize", closeWide);
+    return () => {
+      document.removeEventListener("keydown", trap);
+      window.removeEventListener("resize", closeWide);
+    };
+  }, [menu]);
   function chooseView(next: boolean) {
     const url = new URL(location.href);
     const view = next ? "engineer" : "recruiter";
     url.searchParams.set("view", view);
     url.searchParams.delete("case");
+    url.searchParams.delete("project");
+    setLab(null);
     url.hash = "";
-    history.replaceState(null, "", url);
+    history.pushState(null, "", url);
     localStorage.setItem("view", view);
     setEngineer(next);
     setSelected(next ? 0 : null);
@@ -83,9 +173,9 @@ export default function PortfolioDashboard() {
     "Phan Quang Thai · " + role,
   ]);
   const intro = t(
-    "3+ years building web applications with Laravel, CakePHP and Vue.js.",
-    "Laravel、CakePHP、Vue.jsでのWebアプリ開発経験は3年以上です。",
-    "Hơn 3 năm phát triển ứng dụng web với Laravel, CakePHP và Vue.js.",
+    "3+ years building enterprise apps, tuning SQL and resolving production issues with Laravel, CakePHP and Vue.js.",
+    "業務システム開発を3年以上経験。Laravel、CakePHP、Vue.jsでの開発、SQL改善、本番障害の調査を担当。",
+    "Hơn 3 năm làm ứng dụng doanh nghiệp, tối ưu SQL và xử lý lỗi production với Laravel, CakePHP và Vue.js.",
   );
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -139,7 +229,7 @@ export default function PortfolioDashboard() {
       window.removeEventListener("resize", onScroll);
       document.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [engineer]);
   useEffect(() => {
     const box = historyBox.current;
     if (box) box.scrollTop = box.scrollHeight;
@@ -154,8 +244,9 @@ export default function PortfolioDashboard() {
     const url = new URL(location.href);
     if (i === null) url.searchParams.delete("case");
     else url.searchParams.set("case", caseIds[i]);
+    url.searchParams.delete("project");
     url.hash = i === null ? "projects" : "simulation";
-    history.replaceState(null, "", url);
+    history.pushState(null, "", url);
     if (i === null) {
       setSelected(null);
       return;
@@ -235,7 +326,17 @@ export default function PortfolioDashboard() {
   );
   return (
     <>
-      <header>
+      <header
+        onClick={(e) => {
+          const link = (e.target as Element).closest<HTMLAnchorElement>(
+            "a[href^='#']",
+          );
+          if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+            e.preventDefault();
+            navigate(link.hash.slice(1));
+          }
+        }}
+      >
         <div className="wrap toolbar">
           <a
             className="logo"
@@ -245,6 +346,15 @@ export default function PortfolioDashboard() {
           >
             PQ
           </a>
+          {menu && (
+            <div
+              className="shade"
+              onClick={() => {
+                setMenu(false);
+                menuToggle.current?.focus();
+              }}
+            />
+          )}
           <nav
             id="nav"
             aria-label={t("Main navigation", "メニュー", "Điều hướng")}
@@ -317,7 +427,7 @@ export default function PortfolioDashboard() {
           </div>
         </div>
       </header>
-      <main onClick={() => setMenu(false)}>
+      <main inert={menu} onClick={() => setMenu(false)}>
         <article id="home">
           <div className="wrap hero">
             <img
@@ -350,6 +460,13 @@ export default function PortfolioDashboard() {
                   </button>
                 ))}
               </div>
+              <div className="available">
+                {t(
+                  "Open to new opportunities",
+                  "新しい仕事のご相談を歓迎します",
+                  "Sẵn sàng đón cơ hội mới",
+                )}
+              </div>
               <h1>Phan Quang Thai</h1>
               <h2>{role.replace("Full-stack", "Full‑stack")}</h2>
               <p>
@@ -358,7 +475,14 @@ export default function PortfolioDashboard() {
               <div className="actions">
                 {engineer ? (
                   <>
-                    <a href="#projects" className="gold">
+                    <a
+                      href="#projects"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate("projects");
+                      }}
+                      className="gold"
+                    >
                       {t("Explore cases", "事例を見る", "Xem dự án")}{" "}
                       <FiArrowRight />
                     </a>
@@ -384,6 +508,9 @@ export default function PortfolioDashboard() {
           </div>
         </article>
         <PortfolioSections
+          lab={lab}
+          setLab={(n) => navigate("lab", n)}
+          go={navigate}
           t={t}
           open={showProject}
           selected={selected}

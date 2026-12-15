@@ -111,3 +111,68 @@ test("locales and themes in both views", async ({ page }) => {
     }
   }
 });
+
+test("E5.1 links, reload, history and drawer focus", async ({ page }) => {
+  await page.goto(url + "?view=engineer&case=queue#simulation");
+  await expect(page.locator("#simulation .queue")).toBeVisible();
+  const menu = page.locator(".hamburger");
+  if (page.viewportSize()!.width <= 900) {
+    await menu.click();
+    await expect(page.locator("#nav a").first()).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#nav a").last()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await menu.click();
+  }
+  await page.locator('nav a[href="#lab"]').click();
+  await expect(page).not.toHaveURL(/case=/);
+  await page.reload();
+  await expect
+    .poll(() =>
+      page
+        .locator("#lab")
+        .evaluate((x) => Math.abs(x.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(105);
+  await page.goBack();
+  await expect(page.locator(".queue")).toBeInViewport();
+  await page.goForward();
+  await expect(page.locator("#lab")).toBeInViewport();
+  await page.goto(url + "?view=recruiter&project=invoice#lab");
+  await expect(page.locator("#lab-2 input")).toBeVisible();
+  await expect(page.locator(".metrics button")).toHaveCount(4);
+  await page.locator(".metrics button").nth(1).click();
+  await expect(page.locator("#simulation")).toBeInViewport();
+  if (await page.locator(".blueprint").isVisible()) {
+    for (const lang of ["en", "vi", "ja"]) {
+      await page.goto(url + "?view=engineer&lang=" + lang);
+      await page.locator(".layer").first().waitFor();
+      expect(
+        await page
+          .locator(".layer span")
+          .evaluateAll((xs) =>
+            xs.every(
+              (x) =>
+                x.getBoundingClientRect().height < 32 &&
+                x.getBoundingClientRect().right <= innerWidth,
+            ),
+          ),
+      ).toBe(true);
+    }
+  }
+});
+test("retry export and recheck stock", async ({ page }) => {
+  await page.goto(url + "?view=engineer&case=queue#simulation");
+  await page.locator(".queue select").selectOption("60");
+  await page.locator(".queue input").check();
+  const run = page.locator("#simulation .gold");
+  await run.click();
+  await page.getByText("Retry job").click();
+  await expect(page.locator(".queue")).toContainText("60 / 60");
+  await page.locator(".case").last().click();
+  await run.click();
+  await page.getByText("Retry B with fresh stock").click();
+  await expect(page.locator(".stock")).toContainText("Retry complete");
+  await expect(page.locator(".stock strong")).toHaveText("3");
+});

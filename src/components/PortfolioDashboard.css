@@ -147,15 +147,13 @@ header {
 .section-bar,
 .switch,
 .languages,
-.job,
 .degree,
 dialog form {
   display: flex;
   align-items: center;
 }
 .toolbar,
-.section-bar,
-.job {
+.section-bar {
   justify-content: space-between;
   gap: 20px;
 }
@@ -206,8 +204,7 @@ dialog form {
   border-left: 1px solid var(--line);
 }
 .hamburger,
-.utilities select,
-.category-mobile {
+.utilities select {
   display: none;
 }
 #home,
@@ -323,8 +320,7 @@ h1 {
   font-weight: 600;
   font-size: 0.93rem;
 }
-.switch button[aria-pressed="true"],
-.category-mobile {
+.switch button[aria-pressed="true"] {
   color: #161209;
   background: linear-gradient(115deg, #ffdb80, #ffb744);
 }
@@ -440,8 +436,7 @@ summary {
   font-weight: 800;
   letter-spacing: -0.04em;
 }
-.blueprint,
-.nodes {
+.blueprint {
   position: relative;
   background-image: radial-gradient(#4994bb59 0.9px, transparent 1px);
   background-size: 17px 17px;
@@ -454,10 +449,7 @@ summary {
 .blueprint .case-art {
   width: min(82%, 320px);
 }
-.layer,
-.nodes b,
-.nodes button,
-.glass-symbol {
+.layer {
   color: #d9f5ff;
   background: linear-gradient(100deg, #133854, #2772ab, #04203c, #175892);
   border: 1px solid #a2dcff;
@@ -494,8 +486,7 @@ summary {
   font: 600 0.95rem monospace;
   color: var(--text);
 }
-.layer:nth-child(2),
-.nodes b {
+.layer:nth-child(2) {
   background: linear-gradient(110deg, #522f0c, #aa6418, #452700);
   border-color: #ffde93;
   box-shadow:
@@ -543,63 +534,6 @@ dl div {
   font-size: 0.88rem;
   padding: 9px 12px;
 }
-.about {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 30px;
-}
-.about p {
-  max-width: 720px;
-  font-size: 1.1rem;
-}
-.glass-symbol {
-  font-size: clamp(90px, 11vw, 160px);
-  padding: 0.23em;
-  border-radius: 0.2em;
-  margin: 0 5%;
-  transform: perspective(400px) rotateY(-18deg);
-  color: #ffda86;
-}
-.career {
-  margin-top: 24px;
-  padding: 32px;
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-.career > div {
-  flex: 1;
-}
-.job {
-  width: 100%;
-  text-align: left;
-}
-.job time {
-  font-size: 0.94rem;
-  white-space: nowrap;
-  color: var(--soft);
-}
-button.job {
-  border-bottom: 1px solid var(--line);
-  padding: 16px 0 16px 20px;
-  position: relative;
-}
-button.job:before {
-  content: "";
-  position: absolute;
-  left: 0;
-  background: var(--gold);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-button.job:hover {
-  color: var(--blue);
-}
-.career p {
-  margin-bottom: 0;
-}
 .lab-grid,
 .education {
   grid-template-columns: 1fr 1fr;
@@ -615,76 +549,8 @@ button.job:hover {
   padding: 24px;
   overflow: hidden;
 }
-.lab-art {
-  background: url("/e4/lab.webp") 0 0/200% auto;
-  width: calc(100% + 48px);
-  margin: -24px -24px 20px;
-  aspect-ratio: 1.5;
-}
-.lab-1 {
-  background-position: 100% 0;
-}
-.lab-2 {
-  background-position: 0 100%;
-}
-.lab-3 {
-  background-position: 100% 100%;
-}
-.lab-detail {
-  margin-top: 16px;
-}
-.lab-detail a {
-  margin-top: 16px;
-}
 .skills-body {
   grid-template-columns: 1.4fr 1fr;
-}
-.nodes > * {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  padding: 12px 18px;
-  border-radius: 14px;
-  font-weight: 700;
-}
-.nodes b {
-  top: 44%;
-  text-align: center;
-  font-size: 1.25rem;
-}
-.nodes b svg {
-  font-size: 42px;
-  margin-bottom: 6px;
-}
-.nodes button:nth-child(2) {
-  top: 9%;
-}
-.nodes button:nth-child(3) {
-  left: 5%;
-  bottom: 12%;
-}
-.nodes button:nth-child(4) {
-  right: 5%;
-  bottom: 12%;
-}
-.nodes button:hover {
-  border-color: #ffc65d;
-}
-.nodes:before {
-  content: "";
-  width: 74%;
-  height: 54%;
-  border-bottom: 1px solid var(--blue);
-  position: absolute;
-  top: 24%;
-  background: linear-gradient(var(--blue), var(--blue)) center/1px 100%
-    no-repeat;
-}
-.uses {
-  padding: 30px;
-}
-.uses button.link {
-  margin: 14px 0;
 }
 .tags {
   display: flex;
@@ -805,16 +671,11 @@ body:has(dialog[open]) {
   .dashboard-nav {
     font-size: 0.85rem;
   }
-  .languages,
-  .categories {
+  .languages {
     display: none;
   }
-  .utilities select,
-  .category-mobile {
+  .utilities select {
     display: block;
-  }
-  .career .glass-symbol {
-    display: none;
   }
   .case {
     padding: 18px 14px;
@@ -862,9 +723,6 @@ body:has(dialog[open]) {
   }
   .section-bar {
     flex-wrap: wrap;
-  }
-  .about .glass-symbol {
-    display: none;
   }
 }
 @media (max-width: 720px) {
@@ -985,9 +843,7 @@ body:has(dialog[open]) {
     padding: 9px 6px;
     border-radius: 12px;
   }
-  .simulation,
-  .career,
-  .uses {
+  .simulation {
     padding: 20px;
   }
   .simulation {
@@ -1013,37 +869,6 @@ body:has(dialog[open]) {
   }
   .actions {
     gap: 16px;
-  }
-  .about .actions {
-    margin-bottom: 0;
-  }
-  .job {
-    align-items: flex-start;
-    gap: 6px;
-    flex-direction: column;
-  }
-  .category-mobile {
-    width: 100%;
-    font-weight: 700;
-  }
-  .nodes {
-    min-height: 265px;
-  }
-  .nodes > * {
-    padding: 9px;
-    font-size: 0.9rem;
-    max-width: 35%;
-    overflow-wrap: anywhere;
-  }
-  .nodes b {
-    top: 38%;
-    font-size: 1rem;
-  }
-  .nodes button:nth-child(3) {
-    left: 2%;
-  }
-  .nodes button:nth-child(4) {
-    right: 2%;
   }
   .education > div + div {
     border: 0;
