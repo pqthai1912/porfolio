@@ -18,16 +18,18 @@ const viewportProjects: ViewportProject[] = [
   { name: "mobile-small", width: 320, height: 568, mobile: true },
 ];
 
-const projects: Project[] = viewportProjects.map(({ name, width, height, mobile }) => ({
-  name,
-  use: {
-    browserName: "chromium",
-    viewport: { width, height },
-    deviceScaleFactor: 1,
-    hasTouch: Boolean(mobile),
-    isMobile: Boolean(mobile),
-  },
-}));
+const projects: Project[] = viewportProjects.map(
+  ({ name, width, height, mobile }) => ({
+    name,
+    use: {
+      browserName: "chromium",
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      hasTouch: Boolean(mobile),
+      isMobile: Boolean(mobile),
+    },
+  }),
+);
 
 export default defineConfig({
   testDir: "./tests",
@@ -44,16 +46,19 @@ export default defineConfig({
     },
   },
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: process.env.PORTFOLIO_TEST_URL || "http://127.0.0.1:43184",
+    launchOptions: { executablePath: process.env.PORTFOLIO_CHROMIUM },
     colorScheme: "dark",
     reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
-  webServer: {
-    command: "npm run dev -- --host 127.0.0.1",
-    url: "http://127.0.0.1:5173/porfolio/",
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: process.env.PORTFOLIO_TEST_URL
+    ? undefined
+    : {
+        command: "npm run dev -- --host 127.0.0.1 --port 43184 --strictPort",
+        url: "http://127.0.0.1:43184/porfolio/",
+        reuseExistingServer: false,
+        timeout: 120_000,
+      },
   projects,
 });

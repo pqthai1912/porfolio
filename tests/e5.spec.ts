@@ -1,0 +1,113 @@
+import { test, expect } from "@playwright/test";
+const url = "/porfolio/";
+test("view preference, URL overrides, case links and keyboard", async ({
+  page,
+}) => {
+  await page.goto(url);
+  const mode = page.locator(".audience button");
+  await expect(mode.first()).toHaveAttribute("aria-pressed", "true");
+  await mode.last().press("Enter");
+  await page.goto(url);
+  await expect(mode.last()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("main>section").first()).toHaveId("projects");
+  await page.locator(".case").nth(1).click();
+  const panel = page.locator("#simulation");
+  await expect(panel).toHaveCount(1);
+  await expect(page).toHaveURL(/case=queue/);
+  await page.reload();
+  await expect(panel).toContainText("237");
+  await panel.locator(".gold").click();
+  await panel.getByText("Pause", { exact: true }).click();
+  await expect(panel.locator(".gold")).toContainText("Resume");
+  await panel.locator(".gold").click();
+  await expect(panel).toContainText("PDF ready");
+  await page.locator(".case").last().click();
+  await expect(panel).toHaveCount(1);
+  await panel.locator(".gold").click();
+  await expect(panel).toContainText("Retry required");
+  await page.locator(".case").first().click();
+  await panel.locator(".gold").click();
+  await expect(panel).toContainText("6,000×", { timeout: 8000 });
+  await page.goto(url + "?view=recruiter");
+  await expect(page.locator("main>section").first()).toHaveId("experience");
+  await page.locator(".work summary").first().click();
+  await page.locator(".work .link").first().click();
+  await expect(panel).toContainText("237");
+  await page.getByRole("button", { name: "Terminal" }).click();
+  await page.locator("dialog input").fill("contact");
+  await page.locator("dialog input").press("Enter");
+  await expect(page.locator(".history")).toContainText("thaiphan1912");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).not.toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#download").click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("CV_PhanQuangThai_PHP_202612.pdf");
+});
+test("all lab demos, architecture, results and media", async ({ page }) => {
+  await page.goto(url + "?view=engineer");
+  for (let i = 0; i < 4; i++) {
+    const card = page.locator("#lab-" + i);
+    const expand = card.locator("h3 button[aria-expanded=false]");
+    if (await expand.count()) await expand.click();
+    const d = card.locator(".demo");
+    if (i === 0) {
+      await d.locator("button").click();
+      await expect(d).toContainText("114 assertions");
+    }
+    if (i === 1) {
+      await d.getByText("p95 · ms").click();
+      await expect(d).toContainText("1110.42");
+    }
+    if (i === 2) {
+      await expect(d.locator("button")).toBeDisabled();
+      await d.locator("input").fill("000185");
+      await d.locator("button").click();
+      await expect(d).toContainText("Approved");
+    }
+    if (i === 3) {
+      await d.locator(".cues button").nth(2).click();
+      await expect(d).toContainText("Friday");
+      await d.getByText("JP", { exact: true }).click();
+      await expect(d).toContainText("金曜日");
+    }
+    const tabs = card.locator(":scope > .switch button");
+    await tabs.nth(1).click();
+    await expect(card.locator(".flow")).toBeVisible();
+    await tabs.nth(2).click();
+    await expect(d.locator("strong")).toBeVisible();
+    await tabs.last().click();
+    await expect
+      .poll(() =>
+        d.locator("img").evaluate((x: HTMLImageElement) => x.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await d.locator("video").evaluate((x: HTMLVideoElement) => x.play());
+    await expect
+      .poll(() =>
+        d.locator("video").evaluate((x: HTMLVideoElement) => x.duration),
+      )
+      .toBeGreaterThan(4);
+    await tabs.first().click();
+  }
+});
+test("locales and themes in both views", async ({ page }) => {
+  for (const lang of ["en", "ja", "vi"]) {
+    await page.goto(url + "?lang=" + lang + "&view=recruiter");
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    for (const mode of [0, 1]) {
+      await page.locator(".audience button").nth(mode).click();
+      for (const theme of ["light", "dark"]) {
+        await page.locator(".utilities>button").first().click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await expect(page.locator("#download")).toBeInViewport();
+      }
+    }
+  }
+});
