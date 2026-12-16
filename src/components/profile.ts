@@ -34,7 +34,7 @@ export function profile(t: Translate) {
     home: t("Home", "概要", "Tổng quan"),
     projects: t("Projects", "事例", "Dự án"),
 
-    experience: t("Experience", "職歴", "Kinh nghiệm"),
+    experience: t("Experience", "職務経歴", "Kinh nghiệm"),
     lab: t("Lab", "個人開発", "Lab"),
     skills: t("Skills", "スキル", "Kỹ năng"),
     contact: t("Contact", "連絡先", "Liên hệ"),
@@ -42,13 +42,17 @@ export function profile(t: Translate) {
   const projects = [
     {
       name: t("SQL optimization", "SQLの高速化", "Tối ưu SQL"),
-      result: "30 min → 0.3 s",
+      result: t("30 min → 0.3 s", "30分 → 0.3秒", "30 phút → 0,3 giây"),
       title: t(
         "Real Estate Management Platform",
         "不動産管理システム",
         "Nền tảng quản lý bất động sản",
       ),
-      dates: "04/2023 – 12/2025",
+      dates: t(
+        "Apr 2023 – Dec 2025",
+        "2023年4月〜2025年12月",
+        "04/2023 – 12/2025",
+      ),
       stack: "CakePHP · MySQL · AWS S3",
       summary: t(
         "I analyzed the execution plan and refined the query filters.",
@@ -73,7 +77,11 @@ export function profile(t: Translate) {
         "人事評価システム",
         "Hệ thống đánh giá nhân viên",
       ),
-      dates: "12/2025 – 09/2026",
+      dates: t(
+        "Dec 2025 – Sep 2026",
+        "2025年12月〜2026年9月",
+        "12/2025 – 09/2026",
+      ),
       stack: "Laravel · Vue.js · Inertia · dompdf",
       summary: t(
         "I moved a 237-page PDF export to background jobs.",
@@ -98,7 +106,11 @@ export function profile(t: Translate) {
         "充電器管理システム",
         "Hệ thống quản lý trạm sạc",
       ),
-      dates: "09/2023 – 12/2025",
+      dates: t(
+        "Sep 2023 – Dec 2025",
+        "2023年9月〜2025年12月",
+        "09/2023 – 12/2025",
+      ),
       stack: "Laravel · jQuery · MySQL",
       summary: t(
         "Compare two orders competing for the same stock.",
@@ -116,20 +128,21 @@ export function profile(t: Translate) {
     {
       title: "k6 Load Testing Lab",
       stack: "k6 · Node.js · Laravel · Apache",
-      url: github + "/k6_load_testing/blob/main/BENCHMARK.md",
+      url: github + "/k6_load_testing",
       summary: t(
         "Comparing the same API across three local servers.",
         "同一APIを3つのローカル環境で比較。",
         "So sánh cùng một API trên ba máy chủ cục bộ.",
       ),
       detail: t(
-        "Throughput in the 02-load run on Windows, 21 Nov 2026. The PHP development server missed a threshold. These results apply to this machine and configuration.",
-        "2026年11月21日、Windowsでの02-loadの結果。PHPの開発サーバーはしきい値を満たしませんでした。数値はこの構成での測定値です。",
-        "Thông lượng kịch bản 02-load trên Windows ngày 21/11/2026. Máy chủ phát triển PHP trượt một ngưỡng kiểm thử. Số liệu chỉ áp dụng cho cấu hình đo này.",
+        "Throughput in the 02-load run on Windows, 21 Nov 2026. The PHP development server exceeded both latency thresholds. These results apply to this machine and configuration.",
+        "2026年11月21日、Windowsでの02-loadの結果。PHPの開発サーバーはp95とp99の両方で基準値を超えました。数値はこの構成での測定値です。",
+        "Thông lượng kịch bản 02-load trên Windows ngày 21/11/2026. Máy chủ phát triển PHP vượt cả hai ngưỡng độ trễ. Số liệu chỉ áp dụng cho cấu hình đo này.",
       ),
     },
     {
-      title: "Invoice AI Review",
+      title: "Invoice OCR & Review",
+      url: github + "/handling-invoice-by-ai",
       stack: "FastAPI · PDFium · Windows OCR · SQLite / MySQL",
       summary: t(
         "Extract and review invoice fields from a PDF.",
@@ -159,6 +172,7 @@ export function profile(t: Translate) {
     },
     {
       title: t("Meeting Interpreter", "会議通訳", "Thông dịch cuộc họp"),
+      url: github + "/meeting-interpreter",
       stack: "Faster-Whisper · llama.cpp",
       summary: t(
         "Translate English and Japanese meetings into Vietnamese locally.",

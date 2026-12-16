@@ -26,6 +26,7 @@ import {
 import PortfolioSections from "./PortfolioSections";
 import "./PortfolioDashboard.css";
 import "./E5.css";
+import "./E52.css";
 
 const params = new URLSearchParams(location.search);
 const portrait = "a";
@@ -49,11 +50,13 @@ export default function PortfolioDashboard() {
     const i = caseIds.indexOf(params.get("case") ?? "");
     return i >= 0 ? i : engineer ? 0 : null;
   });
+  const [routeKey, setRouteKey] = useState(0);
   const [lab, setLab] = useState<number | null>(null);
   useEffect(() => {
     const restore = () => {
       setMenu(false);
       const q = new URLSearchParams(location.search);
+      setRouteKey((k) => k + 1);
       const id = location.hash.slice(1);
       const code = caseIds.indexOf(q.get("case") ?? "");
       const project = labIds.indexOf(q.get("project") ?? "");
@@ -88,18 +91,38 @@ export default function PortfolioDashboard() {
     const previous = history.scrollRestoration;
     history.scrollRestoration = "manual";
     restore();
+    const stopMedia = () =>
+      document
+        .querySelectorAll<HTMLMediaElement>("#lab audio, #lab video")
+        .forEach((media) => media.pause());
+    window.addEventListener("portfolio-navigate", stopMedia);
+    window.addEventListener("pagehide", stopMedia);
     window.addEventListener("popstate", restore);
     return () => {
       history.scrollRestoration = previous;
+      window.removeEventListener("portfolio-navigate", stopMedia);
+      window.removeEventListener("pagehide", stopMedia);
       window.removeEventListener("popstate", restore);
     };
   }, []);
   function navigate(id: string, project?: number) {
+    window.dispatchEvent(new Event("portfolio-navigate"));
     const url = new URL(location.href);
+    const currentTab = url.searchParams.get("tab");
+    const sameLab =
+      id === "lab" &&
+      (project ?? lab ?? 0) === (lab ?? 0) &&
+      url.searchParams.get("project") === labIds[lab ?? 0];
+    if (id === "lab" && project === undefined && lab !== null) project = lab;
     url.searchParams.delete("case");
-    url.searchParams.delete("project");
+    for (const key of [...url.searchParams.keys()])
+      if (!["case", "lang", "view"].includes(key)) url.searchParams.delete(key);
     if (project !== undefined && project >= 0)
       url.searchParams.set("project", labIds[project]);
+    if (sameLab && currentTab) {
+      url.searchParams.set("project", labIds[lab ?? 0]);
+      url.searchParams.set("tab", currentTab);
+    }
     url.hash = id;
     if (location.href !== url.href) history.pushState(null, "", url);
     setMenu(false);
@@ -148,7 +171,9 @@ export default function PortfolioDashboard() {
     const view = next ? "engineer" : "recruiter";
     url.searchParams.set("view", view);
     url.searchParams.delete("case");
-    url.searchParams.delete("project");
+    for (const key of [...url.searchParams.keys()])
+      if (!["case", "lang", "view"].includes(key)) url.searchParams.delete(key);
+    window.dispatchEvent(new Event("portfolio-navigate"));
     setLab(null);
     url.hash = "";
     history.pushState(null, "", url);
@@ -162,7 +187,11 @@ export default function PortfolioDashboard() {
   const menuToggle = useRef<HTMLButtonElement>(null);
   const t = translate(lang);
   const { nav, projects, labs } = profile(t);
-  const download = t("Download CV", "履歴書をダウンロード", "Tải CV");
+  const download = t(
+    "Download English CV",
+    "英文CVをダウンロード",
+    "Tải CV tiếng Anh",
+  );
   const role = t(
     "PHP Full-stack Developer",
     "PHPフルスタックエンジニア",
@@ -173,13 +202,22 @@ export default function PortfolioDashboard() {
     "Phan Quang Thai · " + role,
   ]);
   const intro = t(
-    "3+ years building enterprise apps, tuning SQL and resolving production issues with Laravel, CakePHP and Vue.js.",
-    "業務システム開発を3年以上経験。Laravel、CakePHP、Vue.jsでの開発、SQL改善、本番障害の調査を担当。",
-    "Hơn 3 năm làm ứng dụng doanh nghiệp, tối ưu SQL và xử lý lỗi production với Laravel, CakePHP và Vue.js.",
+    "3+ years building enterprise web apps with Laravel, CakePHP and Vue.js.",
+    "PHPを中心とした業務システム開発を3年以上経験。Laravel、CakePHP、Vue.jsを使用。",
+    "Hơn 3 năm phát triển ứng dụng doanh nghiệp với Laravel, CakePHP và Vue.js.",
   );
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = "Phan Quang Thai | " + role;
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute("content", document.title);
+    document
+      .querySelector('meta[property="og:locale"]')
+      ?.setAttribute(
+        "content",
+        { en: "en_US", ja: "ja_JP", vi: "vi_VN" }[lang],
+      );
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute("content", intro);
@@ -229,7 +267,7 @@ export default function PortfolioDashboard() {
       window.removeEventListener("resize", onScroll);
       document.removeEventListener("keydown", onKey);
     };
-  }, [engineer]);
+  }, [engineer, routeKey]);
   useEffect(() => {
     const box = historyBox.current;
     if (box) box.scrollTop = box.scrollHeight;
@@ -241,10 +279,12 @@ export default function PortfolioDashboard() {
     setLang(next);
   }
   function showProject(i: number | null) {
+    window.dispatchEvent(new Event("portfolio-navigate"));
     const url = new URL(location.href);
     if (i === null) url.searchParams.delete("case");
     else url.searchParams.set("case", caseIds[i]);
-    url.searchParams.delete("project");
+    for (const key of [...url.searchParams.keys()])
+      if (!["case", "lang", "view"].includes(key)) url.searchParams.delete(key);
     url.hash = i === null ? "projects" : "simulation";
     history.pushState(null, "", url);
     if (i === null) {
@@ -277,7 +317,7 @@ export default function PortfolioDashboard() {
     };
     let response = answers[command];
     if (command === "download cv") {
-      document.getElementById("download")?.click();
+      document.querySelector<HTMLAnchorElement>("a[download]")?.click();
       response = download;
     }
     if (command === "theme light" || command === "theme dark") {
@@ -315,7 +355,7 @@ export default function PortfolioDashboard() {
       download
     >
       <FiDownload />
-      {t("Download CV", "履歴書", "Tải CV")}
+      {download}
     </a>
   );
   const emailLink = (
@@ -428,7 +468,7 @@ export default function PortfolioDashboard() {
         </div>
       </header>
       <main inert={menu} onClick={() => setMenu(false)}>
-        <article id="home">
+        <article id="home" className={engineer ? "technical" : ""}>
           <div className="wrap hero">
             <img
               className="portrait"
@@ -470,7 +510,13 @@ export default function PortfolioDashboard() {
               <h1>Phan Quang Thai</h1>
               <h2>{role.replace("Full-stack", "Full‑stack")}</h2>
               <p>
-                {engineer ? "Laravel · CakePHP · Vue.js · MySQL · AWS" : intro}
+                {engineer
+                  ? t(
+                      "I optimize SQL queries, move slow tasks to queues and prevent conflicting updates.",
+                      "SQLの高速化、非同期処理、同時更新の制御に取り組んでいます。",
+                      "Tôi tối ưu SQL, xử lý tác vụ nền và ngăn xung đột khi cập nhật dữ liệu.",
+                    )
+                  : intro}
               </p>
               <div className="actions">
                 {engineer ? (
@@ -486,7 +532,16 @@ export default function PortfolioDashboard() {
                       {t("Explore cases", "事例を見る", "Xem dự án")}{" "}
                       <FiArrowRight />
                     </a>
-                    {cvLink}
+                    <a
+                      className="outline"
+                      href="#lab"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate("lab");
+                      }}
+                    >
+                      {t("Open Lab", "個人開発を見る", "Mở Lab")}
+                    </a>
                   </>
                 ) : (
                   <>
@@ -508,6 +563,7 @@ export default function PortfolioDashboard() {
           </div>
         </article>
         <PortfolioSections
+          key={routeKey}
           lab={lab}
           setLab={(n) => navigate("lab", n)}
           go={navigate}
@@ -517,15 +573,16 @@ export default function PortfolioDashboard() {
           engineer={engineer}
           download={download}
         />
-        {!engineer && current !== "home" && current !== "contact" && (
-          <div className="dock actions">
-            <a className="gold" href={cv} download>
-              <FiDownload />
-              {t("Download CV", "履歴書", "Tải CV")}
-            </a>
-            {emailLink}
-          </div>
-        )}
+        {!engineer &&
+          !["home", "contact", "lab", "projects"].includes(current) && (
+            <div className="dock actions">
+              <a className="gold" href={cv} download>
+                <FiDownload />
+                {download}
+              </a>
+              {emailLink}
+            </div>
+          )}
       </main>
       <dialog
         ref={terminal}

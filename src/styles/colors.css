@@ -1,5 +1,5 @@
 :root {
-    /* Màu cơ bản */
+    /* Base colors */
     --apple-black: #1d1d1f;
     --apple-white: #f5f5f7;
     --apple-blue: #9b6729;
@@ -7,11 +7,11 @@
     --apple-light-gray: #f5f5f7;
     --name-font: 'Great Vibes', 'Brush Script MT', cursive;
 
-    /* Màu gradient header */
+    /* Header gradient colors */
     --header-gradient-start: #5d3b24;
     --header-gradient-end: #c79a4a;
 
-    /* Màu button mới */
+    /* Button colors */
     --button-bg: linear-gradient(90deg, var(--header-gradient-start), var(--header-gradient-end));
     --button-hover-shadow: 0 6px 15px rgba(93, 59, 36, 0.4);
 }

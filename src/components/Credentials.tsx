@@ -26,7 +26,7 @@ export function Credentials({ t }: { t: Translate }) {
             </p>
           </div>
         </div>
-        <h2>{t("Languages", "語学", "Ngoại ngữ")}</h2>
+        <h2>{t("Languages", "語学力", "Ngoại ngữ")}</h2>
         <div className="degree">
           <FaLanguage />
           <div>

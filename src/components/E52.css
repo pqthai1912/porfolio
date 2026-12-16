@@ -1,0 +1,683 @@
+.printProfile,
+.labPick {
+  display: none;
+}
+.brief h2 {
+  font-size: clamp(24px, 2.3vw, 36px);
+}
+.brief .metrics {
+  margin: 16px 0 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.brief .metrics button {
+  text-align: left;
+  gap: 14px;
+}
+.brief .metrics small {
+  font-size: 0.85rem;
+  color: var(--soft);
+  margin: 3px 0 0;
+}
+.brief .metrics b {
+  font-size: 1.3em;
+}
+.brief .link {
+  color: var(--gold);
+}
+#mentoring {
+  margin-top: 24px;
+}
+.try {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--blue);
+  margin-top: 12px;
+}
+.playground,
+.labGrid {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.playground {
+  padding: clamp(14px, 2.2vw, 32px);
+}
+.playground .section-bar,
+.brief .section-bar,
+.lab .section-bar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.playground .section-bar b {
+  color: var(--gold);
+  font-size: 1.15em;
+}
+.playground h3 {
+  font-size: 1.25rem;
+  margin: 16px 0;
+}
+.playground details {
+  margin: 14px 0;
+  color: var(--soft);
+}
+.controls,
+.stages,
+.compare,
+.labGrid,
+.split,
+.measure {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.controls {
+  flex-wrap: wrap;
+  margin: 16px 0;
+  font-size: 0.91rem;
+}
+.controls > * {
+  min-width: 0;
+}
+.controls button,
+.stock52 input,
+.stages span,
+.compare button,
+.flow button {
+  border: 1px solid var(--line);
+  padding: 9px 13px;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.controls button.gold {
+  width: auto;
+  border: 0;
+}
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.controls select {
+  max-width: 100%;
+}
+.controls button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.controls button:enabled:hover,
+.labMenu button:hover,
+.compare button:hover,
+.flow button:hover {
+  border-color: var(--gold);
+}
+.playback {
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+}
+.stock52 input {
+  width: 88px;
+}
+.playground progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--gold);
+  height: 14px;
+  margin: 14px 0 24px;
+}
+.split,
+.labGrid,
+.measure,
+.compare,
+.flow {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 22px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+.playground pre {
+  white-space: pre-wrap;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--blue);
+  font:
+    0.89rem/1.6 Consolas,
+    monospace;
+}
+main table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.91rem;
+}
+main th,
+main td {
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--line);
+}
+main th {
+  color: var(--blue);
+}
+main output {
+  display: block;
+  margin-top: 16px;
+  color: var(--blue);
+  font-weight: 700;
+}
+.stages {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stages span {
+  flex: 1;
+  text-align: center;
+}
+.compare {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+.compare button {
+  text-align: left;
+  display: grid;
+  gap: 8px;
+}
+.compare b {
+  font-size: 1.1em;
+}
+.compare span {
+  font-size: 0.9em;
+}
+.highlight,
+.compare button[aria-pressed="true"],
+.labMenu button[aria-pressed="true"],
+.flow button[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 10%, var(--panel));
+}
+.good {
+  color: #82f5ca;
+}
+.bad {
+  color: #ff958f;
+}
+[data-theme="light"] .good {
+  color: #006547;
+}
+[data-theme="light"] .bad {
+  color: #a32724;
+}
+.labGrid {
+  grid-template-columns: minmax(230px, 0.38fr) minmax(0, 1fr);
+  margin-top: 24px;
+}
+.labMenu {
+  display: grid;
+  gap: 10px;
+}
+.labMenu button {
+  text-align: left;
+  padding: 18px;
+  border-radius: 14px;
+}
+.labMenu span {
+  display: block;
+  color: var(--soft);
+  font-size: 0.86rem;
+  margin-top: 6px;
+}
+.labGrid .lab {
+  overflow: visible;
+}
+.lab .repo {
+  font-size: 0.89rem;
+  margin-top: 18px;
+}
+.lab .demo {
+  padding: clamp(12px, 1.5vw, 22px);
+}
+.demo .testline .link {
+  font-size: 0.8rem;
+}
+.demo .testline > div {
+  min-width: 0;
+}
+.demo .flow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  background: radial-gradient(var(--line) 0.7px, transparent 1px) 0 0 / 14px
+    14px;
+  padding: 24px 0;
+  gap: 12px;
+}
+.flow button {
+  position: relative;
+  background: var(--panel);
+  font-size: 0.89em;
+  padding: 14px 6px;
+}
+.flow button svg {
+  display: block;
+  margin: 0 auto 10px;
+  font-size: 2rem;
+}
+.flow button + button:before {
+  content: "›";
+  position: absolute;
+  left: -10px;
+  top: 35%;
+  color: var(--gold);
+}
+.measure {
+  grid-template-columns: 22% 1fr 28%;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+.measure > div {
+  background: var(--panel);
+  height: 14px;
+  position: relative;
+}
+.measure i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: #3ecaa1;
+  border-radius: 4px;
+}
+.measure i.over {
+  background: #fc8277;
+}
+.measure em {
+  position: absolute;
+  top: -7px;
+  height: 28px;
+  border-left: 2px dashed var(--gold);
+}
+.demo .paper p {
+  color: #102036;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.demo .paper b {
+  margin: 0;
+}
+.demo .paper a {
+  color: #005a80;
+  text-decoration: underline;
+}
+.demo .split input {
+  width: 52%;
+  min-width: 0;
+}
+.demo input[aria-invalid="true"] {
+  border-color: #e45b4e;
+}
+.demo video {
+  max-height: 65vh;
+  background: #03101f;
+}
+.demo .switch button {
+  flex: 1 1 0;
+}
+.demo .section-bar .switch button {
+  flex: 1 0 auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  white-space: nowrap;
+}
+@media (min-width: 901px) {
+  .technical .hero {
+    min-height: 420px;
+  }
+  .technical .intro {
+    padding: 22px 0 34px;
+  }
+  .technical h1 {
+    font-size: clamp(60px, 5vw, 78px);
+  }
+  .technical .intro p {
+    max-width: 620px;
+  }
+  .technical ~ #projects {
+    padding-top: 18px;
+  }
+}
+@media (max-width: 1000px) {
+  .labGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .labMenu {
+    display: none;
+  }
+  .labPick {
+    display: block;
+    width: 100%;
+    padding: 12px;
+  }
+  .brief .metrics {
+    grid-template-columns: 1fr;
+    padding: 8px 18px;
+  }
+  .brief .metrics button:nth-child(n) {
+    justify-content: flex-start;
+    padding: 10px 0;
+    border: none;
+    gap: 14px;
+    font-size: 1rem;
+  }
+  .brief .metrics button + button {
+    border-top: 1px solid var(--line);
+  }
+  .brief .metrics button span {
+    max-width: none;
+    font-size: inherit;
+    text-align: left;
+  }
+}
+@media (max-width: 720px) {
+  .split,
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .brief .section-bar .link {
+    font-size: 0.88rem;
+  }
+  .brief .metrics small {
+    font-size: 0.8rem;
+  }
+  .try {
+    margin: 3px 0 0;
+    font-size: 0.8rem;
+  }
+  .playground,
+  .labGrid .lab {
+    padding: 12px;
+    font-size: 0.92rem;
+  }
+  .labGrid .lab .switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .labGrid .lab .switch button {
+    white-space: normal;
+    font-size: 0.83rem;
+    min-height: 44px;
+    padding: 6px 2px;
+  }
+  .demo .flow {
+    grid-template-columns: 1fr;
+    padding: 6px 0;
+  }
+  .flow button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .flow button svg {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+  .flow button + button:before {
+    display: none;
+  }
+  .controls {
+    gap: 7px;
+  }
+  .playback button,
+  .playback select {
+    flex: 1 1 38%;
+    font-size: 0.85rem;
+    padding: 8px 4px;
+  }
+  .playback > b {
+    width: 100%;
+  }
+  .playground .controls label {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .playground .controls select {
+    max-width: 100%;
+  }
+  .stages span {
+    flex: 1 1 42%;
+    padding: 9px 2px;
+  }
+  .compare button {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .compare button span:last-child {
+    grid-column: 1/-1;
+  }
+  main th,
+  main td {
+    padding: 8px 3px;
+    font-size: 0.78rem;
+  }
+  .stock52 td {
+    vertical-align: top;
+  }
+  .measure {
+    grid-template-columns: 1fr auto;
+    font-size: 0.9em;
+  }
+  .measure > div {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .demo .paper {
+    padding: 12px;
+  }
+  .intro .actions,
+  .dock.actions {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .intro .actions a,
+  .dock.actions a {
+    white-space: normal;
+    text-align: center;
+  }
+  :lang(ja) .controls button {
+    line-break: strict;
+    word-break: normal;
+  }
+}
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  :root {
+    color-scheme: light;
+    --text: #102036;
+    --soft: #102036;
+    --bg: white;
+    font-size: 11pt;
+  }
+  body,
+  #root,
+  main {
+    background: white !important;
+    color: #102036 !important;
+    margin: 0;
+    padding: 0;
+  }
+  header,
+  dialog,
+  main > :not(.printProfile) {
+    display: none !important;
+  }
+  .printProfile {
+    display: block;
+  }
+  .printProfile h1 {
+    font-size: 32pt;
+  }
+  .printProfile h2 {
+    font-size: 17pt;
+    color: #884600;
+  }
+  .printProfile h3 {
+    font-size: 14pt;
+    margin: 14px 0 6px;
+    padding-top: 8px;
+    border-top: 1px solid #c78c38;
+  }
+  .printProfile h4 {
+    margin: 9px 0 3px;
+  }
+  .printProfile p {
+    font-size: 10.5pt;
+    margin: 3px 0;
+    line-height: 1.4;
+  }
+}
+.brief .metrics button:nth-child(n) {
+  display: flex;
+  align-items: center;
+}
+@media (min-width: 1001px) {
+  .technical ~ #projects .case {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 24px 22px;
+  }
+  .technical ~ #projects .case-art {
+    margin: auto;
+    width: clamp(125px, 12vw, 190px);
+  }
+  .technical ~ #projects .case small {
+    font-size: 1.24rem;
+    color: var(--gold);
+  }
+  .technical ~ #projects .arrow {
+    top: 20px;
+    right: 20px;
+  }
+}
+@media (max-width: 720px) {
+  .stock52 table,
+  .stock52 tbody {
+    display: block;
+  }
+  .stock52 thead {
+    position: absolute;
+    clip-path: inset(100%);
+  }
+  .stock52 tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-left: 2px solid var(--gold);
+  }
+  .stock52 td:first-child {
+    grid-column: 1/-1;
+    color: var(--gold);
+    background: var(--bg);
+  }
+  .stock52 td:first-child:after {
+    content: " ms";
+  }
+  .stock52 td:not(:first-child):before {
+    content: attr(data-lane);
+    display: block;
+    color: var(--blue);
+    font-weight: bold;
+  }
+  .brief .metrics svg {
+    font-size: 1.5rem;
+  }
+}
+.printDialog {
+  width: min(850px, 96vw);
+  max-width: none;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+}
+.printDialog .section-bar {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: 6px 0 14px;
+}
+.printDialog .section-bar button {
+  color: var(--text);
+  font: inherit;
+  width: auto;
+  height: auto;
+  padding: 10px;
+}
+.printDialog .section-bar .gold {
+  color: #07182d;
+}
+.printProfile {
+  display: block;
+  background: white;
+  color: #102036;
+  padding: 5%;
+  overflow-wrap: anywhere;
+}
+.printProfile p {
+  color: #102036;
+}
+.printProfile h1 {
+  font-size: 2.4rem;
+}
+.printProfile h2 {
+  font-size: 1.35rem;
+  color: #884600;
+}
+.printProfile h3 {
+  font-size: 1.1rem;
+  margin: 14px 0 6px;
+  padding-top: 8px;
+  border-top: 1px solid #c78c38;
+}
+.printProfile h4 {
+  margin: 9px 0 3px;
+}
+.printProfile p {
+  font-size: 0.9rem;
+  margin: 3px 0;
+  line-height: 1.4;
+}
+@media print {
+  main > .printDialog,
+  .printDialog:modal {
+    display: block !important;
+    position: static !important;
+    max-height: none;
+    overflow: visible;
+    border: none;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .printDialog::backdrop,
+  .printDialog .section-bar {
+    display: none;
+    background: none;
+  }
+  .printProfile {
+    padding: 0;
+  }
+  body:has(dialog[open]) {
+    overflow: visible;
+  }
+}

@@ -23,7 +23,7 @@ const Contact: React.FC = () => {
       message: Yup.string().required("Required"),
     }),
     onSubmit: (values: ContactFormValues, { resetForm }: FormikHelpers<ContactFormValues>) => {
-      // Ở đây bạn có thể tích hợp API gửi email hoặc xử lý theo cách của mình
+      // Integrate the email delivery API here.
       alert(`Message sent by ${values.name}`);
       resetForm();
     },

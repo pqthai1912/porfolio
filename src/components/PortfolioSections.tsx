@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
+  FiPrinter,
   FiCalendar,
   FiZap,
   FiFileText,
@@ -61,26 +62,38 @@ export default function PortfolioSections({
   download,
 }: Props) {
   const { nav, projects, labs } = profile(t);
+  const preview = useRef<HTMLDialogElement>(null);
   const [group, setGroup] = useState(0);
   const [skill, setSkill] = useState(0);
   const [copied, copy] = useState("");
 
+  const dates = t(
+    "Feb 2023 – Oct 2026",
+    "2023年2月〜2026年10月",
+    "02/2023 – 10/2026",
+  );
   const stats = [
-    [
-      FiCalendar,
-      "3+",
-      t("years experience", "年の開発経験", "năm kinh nghiệm"),
-    ],
     [
       FiZap,
       "6,000×",
-      t("faster SQL query", "SQL高速化", "tốc độ truy vấn SQL"),
+      t("SQL speedup", "SQLの高速化", "Tăng tốc SQL"),
+      projects[0].result,
     ],
-    [FiFileText, "237", t("pages per PDF", "ページのPDF", "trang PDF")],
+    [
+      FiFileText,
+      "237",
+      t("pages per PDF", "ページのPDF出力", "trang PDF"),
+      t("Background processing", "非同期処理", "Xử lý nền"),
+    ],
     [
       FiUsers,
       "3",
-      t("teammates onboarded", "名の育成", "đồng nghiệp được hướng dẫn"),
+      t("teammates mentored", "名の育成", "đồng nghiệp"),
+      t(
+        "Independent in under a month",
+        "1か月未満で独り立ち",
+        "Tự làm việc sau chưa đầy một tháng",
+      ),
     ],
   ] as const;
   const experience = (
@@ -91,7 +104,7 @@ export default function PortfolioSections({
           <h3>Briswell Viet Nam Co., Ltd</h3>
           <strong className="accent">Full-stack Developer</strong>
           <p>
-            <FiCalendar /> 02/2023 – 10/2026
+            <FiCalendar /> {dates}
           </p>
         </div>
         <div>
@@ -148,6 +161,13 @@ export default function PortfolioSections({
             "Tôi điều tra lỗi production, đối chiếu bản sửa với quy tắc nghiệp vụ và kiểm tra các trường hợp biên.",
           )}
         </p>
+        <h3 id="mentoring">
+          {t(
+            "Teamwork & mentoring",
+            "チーム支援と育成",
+            "Làm việc nhóm và hướng dẫn",
+          )}
+        </h3>
         <p>
           {t(
             "I helped three teammates work independently in under a month. Expanded tests helped our real estate team keep its bug rate below 3% each quarter in 2025.",
@@ -242,21 +262,83 @@ export default function PortfolioSections({
   return (
     <>
       {!engineer && (
-        <div className="wrap metrics panel">
-          {stats.map(([Icon, num, label], i) => (
+        <div className="wrap brief">
+          <div className="section-bar">
+            <h2>{t("Quick summary", "実績概要", "Thành tích nổi bật")}</h2>
             <button
-              key={label}
-              onClick={() =>
-                i === 1 ? open(0) : i === 2 ? open(1) : go("experience")
-              }
+              className="link"
+              onClick={() => preview.current?.showModal()}
             >
-              <Icon />
-              <b>{num}</b>
-              <span>{label}</span>
+              <FiPrinter /> {t("Print profile", "印刷・PDF保存", "In hồ sơ")}
             </button>
-          ))}
+          </div>
+          <div className="metrics panel">
+            {stats.map(([Icon, num, label, note], i) => (
+              <button
+                key={label}
+                onClick={() => (i === 2 ? go("mentoring") : open(i))}
+              >
+                <Icon />
+                <span>
+                  <b>{num}</b> {label}
+                  <small>{note}</small>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
+      <dialog
+        className="printDialog"
+        aria-label={t("Print profile", "印刷", "In hồ sơ")}
+        ref={preview}
+      >
+        <div className="section-bar">
+          <button className="gold" onClick={() => window.print()}>
+            <FiPrinter />{" "}
+            {t("Print / Save PDF", "印刷・PDF保存", "In / Lưu PDF")}
+          </button>
+          <button onClick={() => preview.current?.close()}>
+            {t("Close", "閉じる", "Đóng")} ×
+          </button>
+        </div>
+        <div className="printProfile">
+          <h1>Phan Quang Thai</h1>
+          <h2>PHP Full-stack Developer</h2>
+          <p>
+            Ho Chi Minh City · {email} · {github}
+          </p>
+          <h3>Briswell Viet Nam Co., Ltd · {dates}</h3>
+          {projects.map((x) => (
+            <div key={x.title}>
+              <h4>
+                {x.title} · {x.dates}
+              </h4>
+              <p>{x.detail}</p>
+            </div>
+          ))}
+          <h3>{t("Highlights", "実績", "Thành tích")}</h3>
+          {stats.map(([, num, label, note]) => (
+            <p key={label}>
+              {num} {label} · {note}
+            </p>
+          ))}
+          <h3>{nav.skills}</h3>
+          <p>
+            PHP · Laravel · CakePHP · Vue.js · MySQL · AWS S3 · PHPUnit · Git
+          </p>
+          <h3>
+            {t("Education & languages", "学歴・語学力", "Học vấn và ngoại ngữ")}
+          </h3>
+          <p>
+            Ton Duc Thang University ·{" "}
+            {t("Software Engineering", "ソフトウェア工学", "Kỹ thuật phần mềm")}{" "}
+            · 2019–2023
+          </p>
+          <p>JLPT N4 · Cambridge English B1 PET</p>
+          <p>https://pqthai1912.github.io/porfolio/</p>
+        </div>
+      </dialog>
       {engineer
         ? [cases, experiments, evidence, experience]
         : [experience, cases, experiments, evidence]}

@@ -38,7 +38,7 @@ test("view preference, URL overrides, case links and keyboard", async ({
   await page.locator("dialog input").press("Enter");
   await expect(page.locator(".history")).toContainText("thaiphan1912");
   await page.keyboard.press("Escape");
-  await expect(page.locator("dialog")).not.toBeVisible();
+  await expect(page.locator("dialog:visible")).not.toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.locator("#download").click(),
@@ -49,21 +49,23 @@ test("all lab demos, architecture, results and media", async ({ page }) => {
   await page.goto(url + "?view=engineer");
   for (let i = 0; i < 4; i++) {
     const card = page.locator("#lab-" + i);
-    const expand = card.locator("h3 button[aria-expanded=false]");
-    if (await expand.count()) await expand.click();
+    if (await page.locator(".labPick").isVisible())
+      await page.locator(".labPick").selectOption(String(i));
+    else await page.locator(".labMenu button").nth(i).click();
     const d = card.locator(".demo");
     if (i === 0) {
       await d.locator("button").click();
-      await expect(d).toContainText("114 assertions");
+      await expect(d).toContainText("121 assertions");
     }
     if (i === 1) {
       await d.getByText("p95 · ms").click();
       await expect(d).toContainText("1110.42");
     }
     if (i === 2) {
-      await expect(d.locator("button")).toBeDisabled();
-      await d.locator("input").fill("000185");
-      await d.locator("button").click();
+      await expect(d.locator(".gold")).toBeDisabled();
+      await d.locator("[name=field1]").fill("000185");
+      await d.getByText("Save correction").click();
+      await d.locator(".gold").click();
       await expect(d).toContainText("Approved");
     }
     if (i === 3) {
@@ -71,6 +73,27 @@ test("all lab demos, architecture, results and media", async ({ page }) => {
       await expect(d).toContainText("Friday");
       await d.getByText("JP", { exact: true }).click();
       await expect(d).toContainText("金曜日");
+      const audio = d.locator("audio");
+      await expect(audio).toHaveAttribute("src", /\/sample-ja\.wav$/);
+      await expect
+        .poll(() =>
+          audio.evaluate(
+            (a: HTMLAudioElement) =>
+              !a.paused && a.currentTime > 11 && a.currentTime < 15.6,
+          ),
+        )
+        .toBe(true);
+      await audio.evaluate((a: HTMLAudioElement) => a.pause());
+      await d.getByText("EN", { exact: true }).click();
+      await expect(audio).toHaveAttribute("src", /\/sample\.wav$/);
+      await expect
+        .poll(() =>
+          audio.evaluate(
+            (a: HTMLAudioElement) => a.paused && a.currentTime === 11,
+          ),
+        )
+        .toBe(true);
+      await expect(d).toContainText("Friday");
     }
     const tabs = card.locator(":scope > .switch button");
     await tabs.nth(1).click();
@@ -80,7 +103,12 @@ test("all lab demos, architecture, results and media", async ({ page }) => {
     await tabs.last().click();
     await expect
       .poll(() =>
-        d.locator("img").evaluate((x: HTMLImageElement) => x.naturalWidth),
+        d.locator("video").evaluate(async (x: HTMLVideoElement) => {
+          const img = new Image();
+          img.src = x.poster;
+          await img.decode();
+          return img.naturalWidth;
+        }),
       )
       .toBeGreaterThan(0);
     await d.locator("video").evaluate((x: HTMLVideoElement) => x.play());
@@ -106,7 +134,9 @@ test("locales and themes in both views", async ({ page }) => {
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         ).toBe(true);
-        await expect(page.locator("#download")).toBeInViewport();
+        await expect(
+          page.locator(mode ? '.intro a[href="#lab"]' : "#download"),
+        ).toBeInViewport();
       }
     }
   }
@@ -140,39 +170,24 @@ test("E5.1 links, reload, history and drawer focus", async ({ page }) => {
   await page.goForward();
   await expect(page.locator("#lab")).toBeInViewport();
   await page.goto(url + "?view=recruiter&project=invoice#lab");
-  await expect(page.locator("#lab-2 input")).toBeVisible();
-  await expect(page.locator(".metrics button")).toHaveCount(4);
-  await page.locator(".metrics button").nth(1).click();
+  await expect(page.locator("#lab-2 [name=field1]")).toBeVisible();
+  await expect(page.locator(".metrics button")).toHaveCount(3);
+  await page.locator(".metrics button").nth(0).click();
   await expect(page.locator("#simulation")).toBeInViewport();
-  if (await page.locator(".blueprint").isVisible()) {
-    for (const lang of ["en", "vi", "ja"]) {
-      await page.goto(url + "?view=engineer&lang=" + lang);
-      await page.locator(".layer").first().waitFor();
-      expect(
-        await page
-          .locator(".layer span")
-          .evaluateAll((xs) =>
-            xs.every(
-              (x) =>
-                x.getBoundingClientRect().height < 32 &&
-                x.getBoundingClientRect().right <= innerWidth,
-            ),
-          ),
-      ).toBe(true);
-    }
-  }
+  await expect(page.locator("#simulation table").first()).toBeVisible();
 });
 test("retry export and recheck stock", async ({ page }) => {
   await page.goto(url + "?view=engineer&case=queue#simulation");
-  await page.locator(".queue select").selectOption("60");
-  await page.locator(".queue input").check();
+  await page.locator(".queue select").first().selectOption("60");
+  await page.locator(".queue select").nth(1).selectOption("worker");
   const run = page.locator("#simulation .gold");
   await run.click();
-  await page.getByText("Retry job").click();
+  await run.filter({ hasText: "Retry job" }).click();
+  await run.filter({ hasText: "Retry job" }).click();
   await expect(page.locator(".queue")).toContainText("60 / 60");
   await page.locator(".case").last().click();
   await run.click();
-  await page.getByText("Retry B with fresh stock").click();
-  await expect(page.locator(".stock")).toContainText("Retry complete");
-  await expect(page.locator(".stock strong")).toHaveText("3");
+  await page.getByText("Retry B").click();
+  await expect(page.locator(".stock52")).toContainText("Retry complete");
+  await expect(page.locator(".stock52 strong")).toHaveText("8");
 });
