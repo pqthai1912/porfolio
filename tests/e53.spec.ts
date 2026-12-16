@@ -1,5 +1,30 @@
 import { expect, test } from "@playwright/test";
 
+test("pausing before the first timer tick preserves Resume until reset", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto(
+    "/porfolio/?view=engineer&lang=en&case=queue&step=0#simulation",
+  );
+  const run = page.locator("#simulation .gold");
+  await expect(run).toHaveText("Run simulation");
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 10000)),
+  );
+  await run.evaluate((button: HTMLButtonElement) => button.click());
+  await expect(run).toHaveText("Pause");
+  await run.evaluate((button: HTMLButtonElement) => button.click());
+  await page.clock.fastForward(1000);
+  await expect(page).toHaveURL(/step=0/);
+  await expect(run).toHaveText("Resume");
+  await page
+    .locator(".playback")
+    .getByText("Reset", { exact: true })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(run).toHaveText("Run simulation");
+});
+
 test("layout survives a failed stylesheet request on cold load and reload", async ({
   page,
 }) => {

@@ -643,8 +643,11 @@ function Simulation({
           Math.max(0, Math.floor(Number(initial.get("step")) || 0)),
         ),
   );
-  const [playing, play] = useState(false),
-    [duplicateAt, send] = useState(
+  const [playback, setPlayback] = useState<"idle" | "playing" | "paused">(
+    "idle",
+  );
+  const playing = playback === "playing";
+  const [duplicateAt, send] = useState(
       initial.get("duplicate") === "1"
         ? Math.max(0, Math.min(step, Number(initial.get("at") ?? step) || 0))
         : -1,
@@ -665,7 +668,7 @@ function Simulation({
     return () => clearTimeout(id);
   }, [step, playing, end, blocked, invalid, index, c.speed]);
   function reset() {
-    play(false);
+    setPlayback("idle");
     move(0);
     send(-1);
     share("");
@@ -682,7 +685,8 @@ function Simulation({
     set({ ...c, ...p });
   }
   useEffect(() => {
-    const stop = () => play(false);
+    const stop = () =>
+      setPlayback((current) => (current === "playing" ? "paused" : current));
     window.addEventListener("portfolio-navigate", stop);
     window.addEventListener("pagehide", stop);
     return () => {
@@ -693,11 +697,11 @@ function Simulation({
   function advance() {
     if (end) {
       reset();
-      play(true);
+      setPlayback("playing");
     } else if (blocked) {
       move(step + 1);
-      play(true);
-    } else play(!playing);
+      setPlayback("playing");
+    } else setPlayback(playing ? "paused" : "playing");
   }
   useEffect(() => {
     const current = new URL(location.href);
@@ -825,7 +829,7 @@ function Simulation({
         <button
           disabled={!step || invalid}
           onClick={() => {
-            play(false);
+            setPlayback("paused");
             move(step - 1);
           }}
         >
@@ -840,14 +844,14 @@ function Simulation({
                 ? t("Retry ", "再試行 ", "Thử lại ") + r.second
                 : playing
                   ? t("Pause", "一時停止", "Tạm dừng")
-                  : step
+                  : step || playback === "paused"
                     ? t("Resume", "再開", "Tiếp tục")
                     : t("Run simulation", "開始", "Chạy mô phỏng")}
         </button>
         <button
           disabled={end || blocked || invalid}
           onClick={() => {
-            play(false);
+            setPlayback("paused");
             move(step + 1);
           }}
         >
@@ -893,7 +897,7 @@ function Simulation({
           {...props}
           drafts={drafts}
           edit={(d) => {
-            play(false);
+            setPlayback("paused");
             editDrafts(d);
           }}
         />
