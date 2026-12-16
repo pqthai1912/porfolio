@@ -1,0 +1,43 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792]
+/Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 372 >>
+stream
+0.12 0.23 0.43 rg 44 675 524 65 re f
+1 1 1 rg BT /F1 27 Tf 65 699 Td (INVOICE) Tj ET
+0.13 0.2 0.31 rg BT /F1 17 Tf 64 633 Td
+(Vendor: Northwind Parts) Tj 0 -38 Td
+(Invoice Number: 000185) Tj 0 -38 Td
+(Invoice Date: 2026-11-20) Tj 0 -38 Td
+(Currency: USD) Tj 0 -38 Td
+(Subtotal: 1,250.00) Tj 0 -38 Td
+(Tax Amount: 100.00) Tj 0 -38 Td
+(Grand Total: 1,350.00) Tj 0 -38 Td
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+733
+%%EOF
