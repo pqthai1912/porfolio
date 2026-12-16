@@ -99,7 +99,8 @@ export type Stage =
   | "retrying";
 export function queueFrames(c: Config, submissions = ["Q-042"]) {
   // Each job key owns one file and one notification, including redeliveries.
-  const jobs = new Set(submissions);
+  const stored = new Set<string>();
+  const notified = new Set<string>();
 
   const list: {
     stage: Stage;
@@ -109,25 +110,25 @@ export function queueFrames(c: Config, submissions = ["Q-042"]) {
     notifications: number;
   }[] = [];
   let pages = 0,
-    files = 0,
+    saved = false,
     attempt = 1;
   const add = (stage: Stage) =>
     list.push({
       stage,
       pages,
       attempt,
-      files,
-      notifications: stage === "completed" ? jobs.size : 0,
+      files: stored.size,
+      notifications: notified.size,
     });
   add("dispatch");
   const checkpoint = Math.round((c.pages * 164) / 237);
   for (; attempt <= 3; attempt++) {
     const fail = c.fault === "always" || (c.fault !== "none" && attempt < 3);
     if (attempt > 1) {
-      if (!files && c.recovery === "restart") pages = 0;
+      if (!saved && c.recovery === "restart") pages = 0;
       add("retrying");
     }
-    if (!files) {
+    if (!saved) {
       const worker = fail && ["worker", "always"].includes(c.fault);
       const until = worker
         ? attempt === 1
@@ -162,13 +163,16 @@ export function queueFrames(c: Config, submissions = ["Q-042"]) {
         add("failed");
         continue;
       }
-      files = jobs.size;
+      for (const job of submissions) if (!stored.has(job)) stored.add(job);
+      saved = true;
     }
     add("notifying");
     if (fail && c.fault === "notify") {
       add("failed");
       continue;
     }
+    for (const job of submissions)
+      if (stored.has(job) && !notified.has(job)) notified.add(job);
     add("completed");
     break;
   }

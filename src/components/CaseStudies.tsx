@@ -10,7 +10,8 @@ import {
   verifyDelivery,
   type Config,
 } from "./simulation";
-const base = import.meta.env.BASE_URL + "e52/";
+
+import { Measurement } from "./Measurement";
 const sqlRows = compareDay();
 function SQL({ t, step }: { t: Translate; step: number }) {
   const yes = t("Included", "対象", "Giữ"),
@@ -73,56 +74,7 @@ function SQL({ t, step }: { t: Translate; step: number }) {
           )}
         </output>
       </div>
-      <details className="wide">
-        <summary>
-          MySQL 8.3 ·{" "}
-          {t("Independent benchmark", "独立した測定", "Phép đo độc lập")} ·
-          {t("Rows examined", "検査行数", "Số dòng đọc")} 100,000 → 258
-        </summary>
-        <p>
-          {t(
-            "Windows · 16 Dec 2026 · 100,000 synthetic rows. Both queries returned the same 258 IDs. Two warmups and 20 paired runs including client fetch.",
-            "Windows・2026年12月16日。模擬10万件から同一の258件を取得。予備2回、取得時間を含む20回の比較。",
-            "Windows · 16/12/2026 · 100.000 dòng giả lập. Cùng 258 ID sau 2 lượt làm nóng và 20 lượt đo mỗi truy vấn, tính cả thời gian nhận dữ liệu.",
-          )}
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>ix_date</th>
-              <th>{t("Examined", "検査行", "Dòng đọc")}</th>
-              <th>p50</th>
-              <th>p95</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>index</td>
-              <td>100,000</td>
-              <td>22.577 ms</td>
-              <td>22.921 ms</td>
-            </tr>
-            <tr>
-              <td>range</td>
-              <td>258</td>
-              <td>1.127 ms</td>
-              <td>1.230 ms</td>
-            </tr>
-          </tbody>
-        </table>
-        <a
-          className="link"
-          href={base + "benchmark.json"}
-          target="_blank"
-          rel="noreferrer"
-        >
-          EXPLAIN ANALYZE · JSON ↗
-        </a>{" "}
-        ·{" "}
-        <a className="link" href={base + "measure.py"} download>
-          {t("Reproduce", "測定スクリプト", "Tải script đo")}
-        </a>
-      </details>
+      <Measurement t={t} />
     </div>
   );
 }
@@ -138,9 +90,14 @@ function Queue({
   step,
   update,
   duplicate,
+  duplicateAt,
   send,
-}: ViewProps & { duplicate: boolean; send: () => void }) {
-  const f = queueFrames(c, duplicate ? ["Q-042", "Q-042"] : ["Q-042"])[step],
+}: ViewProps & { duplicate: boolean; duplicateAt: number; send: () => void }) {
+  const history = queueFrames(
+      c,
+      duplicate ? ["Q-042", "Q-042"] : ["Q-042"],
+    ).slice(0, step + 1),
+    f = history[step],
     pct = Math.round((f.pages / c.pages) * 100);
   const labels = {
     dispatch: t("Dispatch", "投入", "Gửi việc"),
@@ -151,6 +108,12 @@ function Queue({
     failed: t("Failed", "失敗", "Lỗi"),
     retrying: t("Retrying", "再試行", "Thử lại"),
   };
+  const phaseForFault =
+    c.fault === "notify"
+      ? "notifying"
+      : c.fault === "save"
+        ? "saving"
+        : "processing";
   const phase =
     f.stage === "failed"
       ? c.fault === "notify"
@@ -216,6 +179,17 @@ function Queue({
       <h3 className={f.stage === "failed" ? "bad" : ""}>
         {labels[f.stage]} · {f.pages} / {c.pages} · {pct}%
       </h3>
+      {f.stage === "failed" && (
+        <p>
+          {labels[phase]} ·{" "}
+          {f.attempt === 3
+            ? t("Attempt limit reached", "試行上限に到達", "Đã hết lượt")
+            : phase === "processing" && c.recovery === "checkpoint"
+              ? t("Resume at page ", "再開ページ ", "Tiếp tục từ trang ") +
+                (f.pages + 1)
+              : labels.retrying}
+        </p>
+      )}
       <progress aria-label={labels[f.stage]} max={c.pages} value={f.pages} />
       <div className="controls">
         <label>
@@ -289,10 +263,72 @@ function Queue({
             ? "FAIL"
             : t("Pending", "未完了", "Đang chờ")}
       </output>
+      <div className="journal">
+        <h3>{t("Execution history", "実行履歴", "Lịch sử xử lý")} · Q-042</h3>
+        <small>
+          {t(
+            "Simulation · files / notifications",
+            "シミュレーション・ファイル / 通知",
+            "Mô phỏng · tệp / thông báo",
+          )}
+        </small>
+        {history.map((x, j) => (
+          <div key={j}>
+            {[
+              "dispatch",
+              "failed",
+              "retrying",
+              "notifying",
+              "completed",
+            ].includes(x.stage) && (
+              <div className="auditRow">
+                <span>
+                  #{x.attempt} ·{" "}
+                  {x.stage === "notifying" && x.files !== history[j - 1]?.files
+                    ? t("PDF saved", "PDF保存済み", "Đã lưu PDF")
+                    : labels[x.stage]}{" "}
+                  {x.stage === "failed" &&
+                    " · " + labels[phaseForFault] + " · " + x.pages}
+                </span>
+                <b>
+                  {x.files} / {x.notifications}
+                </b>
+              </div>
+            )}
+            {duplicate && duplicateAt === j && (
+              <div className="auditRow">
+                <span>
+                  {t("Duplicate ignored", "重複を除外", "Đã bỏ qua bản trùng")}
+                </span>
+                <b>
+                  {x.files} / {x.notifications}
+                </b>
+              </div>
+            )}
+          </div>
+        ))}
+        <small>
+          {t(
+            "The same key protects each file and notification.",
+            "同じIDで保存・通知の重複を防止します。",
+            "Cùng mã công việc để tránh tạo tệp và gửi thông báo trùng.",
+          )}
+        </small>
+      </div>
     </div>
   );
 }
-function Stock({ c, t, step, update }: ViewProps) {
+function Stock({
+  c,
+  t,
+  step,
+  update,
+  drafts,
+  edit,
+}: ViewProps & {
+  drafts: Record<string, string>;
+  edit: (draft: Record<string, string>) => void;
+}) {
   const r = transact(c, c.strategy),
     mode = strategies.indexOf(c.strategy);
   const names = [
@@ -300,7 +336,7 @@ function Stock({ c, t, step, update }: ViewProps) {
     t("Optimistic", "楽観ロック", "Khóa lạc quan"),
     t("Pessimistic", "悲観ロック", "Khóa bi quan"),
   ];
-  const [invalid, setInvalid] = useState("");
+  const invalid = Object.keys(drafts).length > 0;
   const presets = [
     [20, 7, 5],
     [6, 7, 5],
@@ -358,20 +394,17 @@ function Stock({ c, t, step, update }: ViewProps) {
               min={k === "stock" ? 0 : 1}
               max="9999"
               required
-              value={c[k]}
+              value={drafts[k] ?? c[k]}
+              aria-invalid={k in drafts}
               onChange={(e) => {
-                if (!e.target.validity.valid) {
-                  setInvalid(
-                    t(
-                      "Enter a whole number within range (stock 0–9999, orders 1–9999).",
-                      "在庫は0〜9999、注文は1〜9999の整数です。",
-                      "Nhập số nguyên, tồn 0–9999, đơn 1–9999.",
-                    ),
-                  );
+                const next = { ...drafts };
+                if (!e.target.validity.valid || !/^\d+$/.test(e.target.value)) {
+                  edit({ ...next, [k]: e.target.value });
                   return;
                 }
-                setInvalid("");
-                update({ [k]: +e.target.value });
+                delete next[k];
+                edit(next);
+                update({ [k]: Number(e.target.value) });
               }}
             />
           </label>
@@ -390,7 +423,7 @@ function Stock({ c, t, step, update }: ViewProps) {
           onChange={(e) => {
             const n = +e.target.value,
               [stock, a, b] = presets[n];
-            setInvalid("");
+            edit({});
             update({
               stock,
               a,
@@ -418,77 +451,172 @@ function Stock({ c, t, step, update }: ViewProps) {
           ))}
         </select>
       </div>
-      {invalid && <p role="alert">{invalid}</p>}
-      <div className="compare">
-        {strategies.map((s, i) => {
-          const z = transact(c, s);
-          return (
-            <button
-              key={s}
-              aria-pressed={s === c.strategy}
-              onClick={() => update({ strategy: s })}
-            >
-              <b>{names[i]}</b>
-              <span>
-                DB {z.final} · {t("Balance", "残数", "Số dư")} {z.balance}
-              </span>
-              <span className={z.pass ? "good" : "bad"}>
-                {z.pass
-                  ? "✓ PASS"
-                  : "FAIL · " + t("Lost update", "更新の消失", "Mất cập nhật")}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <h3>
-        {names[mode]} ·{" "}
-        {t("Simulated timeline", "処理の流れ（例）", "Tiến trình mô phỏng")}
-      </h3>
-      <table>
-        <thead>
-          <tr>
-            <th>ms</th>
-            <th>{r.first}</th>
-            <th>DB</th>
-            <th>{r.second}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {timeline.slice(0, step).map((row, i) => (
-            <tr key={i}>
-              <td>{i * 10}</td>
-              {row.map((x, j) => (
-                <td key={j} data-lane={[r.first, "DB", r.second][j]}>
-                  {x}
-                </td>
+      {invalid && (
+        <p role="alert">
+          {t(
+            "Enter whole numbers. Stock 0–9999, orders 1–9999.",
+            "在庫は0〜9999、注文は1〜9999の整数です。",
+            "Nhập số nguyên, tồn 0–9999, đơn 1–9999.",
+          )}
+        </p>
+      )}
+      {invalid ? null : (
+        <>
+          <h3>
+            {t(
+              "Expected outcomes after completion",
+              "完了時の予測",
+              "Dự kiến sau khi hoàn tất",
+            )}
+          </h3>
+          <div className="compare">
+            {strategies.map((s, i) => {
+              const z = transact(c, s);
+              return (
+                <button
+                  key={s}
+                  aria-pressed={s === c.strategy}
+                  onClick={() => update({ strategy: s })}
+                >
+                  <b>{names[i]}</b>
+                  <span>
+                    DB {z.final} · {t("Balance", "残数", "Số dư")} {z.balance}
+                  </span>
+                  <span className={z.pass ? "good" : "bad"}>
+                    {z.pass
+                      ? s === "optimistic" && z.conflict
+                        ? t("Retry ", "再試行 ", "Thử lại ") + z.second
+                        : s === "pessimistic"
+                          ? z.second + " · " + wait
+                          : t("Balanced", "一致", "Khớp số dư")
+                      : t("Lost update", "更新の消失", "Mất cập nhật") +
+                        (z.oversold
+                          ? " · " +
+                            t("Oversold ", "超過 ", "Bán vượt ") +
+                            z.oversold
+                          : "")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <h3>
+            {names[mode]} ·{" "}
+            {t("Simulated timeline", "処理の流れ（例）", "Tiến trình mô phỏng")}
+          </h3>
+          <table>
+            <thead>
+              <tr>
+                <th>ms</th>
+                <th>{r.first}</th>
+                <th>DB</th>
+                <th>{r.second}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {timeline.slice(0, step).map((row, i) => (
+                <tr key={i}>
+                  <td>{i * 10}</td>
+                  {row.map((x, j) => (
+                    <td key={j} data-lane={[r.first, "DB", r.second][j]}>
+                      {x}
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <output>
-        {done ? (
-          <>
-            {r.conflict &&
-              t("Retry complete · ", "再試行完了 · ", "Đã thử lại · ")}
-            DB <strong>{r.final}</strong> ·{" "}
-            {t("Confirmed", "確定", "Đã xác nhận")} {r.units} ·{" "}
-            {t("Oversold", "過剰販売", "Bán vượt")} {r.oversold} · Δ {r.delta} ·{" "}
-            <span className={r.pass ? "good" : "bad"}>
-              {r.pass ? "PASS" : "FAIL"}
-            </span>
-          </>
-        ) : (
-          t(
-            "Select a strategy and follow the writes.",
-            "方式を選び更新を追跡します。",
-            "Chọn cách khóa để xem từng lần ghi.",
-          )
-        )}
-      </output>
+            </tbody>
+          </table>
+          <div className="reconcile">
+            <h3>{t("Current execution", "現在の処理", "Thực thi hiện tại")}</h3>
+            {[
+              [r.first, r.x, step >= 2, r.ok],
+              [r.second, r.y, done, r.accepted],
+            ].map(([id, qty, resolved, confirmed]) => (
+              <div key={String(id)} className="auditRow">
+                <b>
+                  {id} · {qty}
+                </b>
+                <span>
+                  {!resolved
+                    ? t("Pending", "保留", "Đang chờ")
+                    : confirmed
+                      ? t("Confirmed", "確定", "Đã xác nhận")
+                      : deny +
+                        " · " +
+                        t("Insufficient stock", "在庫不足", "Thiếu hàng")}
+                </span>
+              </div>
+            ))}
+            {done && (
+              <div className="auditRow">
+                <span>
+                  {t("Balance", "残数", "Số dư")} · {c.stock} − {r.units} ={" "}
+                  {r.balance}
+                </span>
+                <b>DB {r.final}</b>
+              </div>
+            )}
+          </div>
+          <output>
+            {done ? (
+              <>
+                {r.conflict &&
+                  t("Retry complete · ", "再試行完了 · ", "Đã thử lại · ")}
+                DB <strong>{r.final}</strong> ·{" "}
+                {t("Confirmed", "確定", "Đã xác nhận")} {r.units} ·{" "}
+                {t("Oversold", "過剰販売", "Bán vượt")} {r.oversold} · Δ{" "}
+                {r.delta} ·{" "}
+                <span className={r.pass ? "good" : "bad"}>
+                  {r.pass ? "PASS" : "FAIL"}
+                </span>
+              </>
+            ) : (
+              t(
+                "Select a strategy and follow the writes.",
+                "方式を選び更新を追跡します。",
+                "Chọn cách khóa để xem từng lần ghi.",
+              )
+            )}
+          </output>
+        </>
+      )}
     </div>
   );
+}
+function simulationLink(
+  index: number,
+  c: Config,
+  t: Translate,
+  step: number,
+  code: boolean,
+  duplicate: boolean,
+  duplicateAt: number,
+) {
+  const u = new URL(location.href);
+  u.search = new URLSearchParams({
+    view: u.searchParams.get("view") || "recruiter",
+    lang: t("en", "ja", "vi"),
+    case: caseIds[index],
+    tab: code ? "code" : "compare",
+    step: String(step),
+    ...(index === 1 && duplicate
+      ? { duplicate: "1", at: String(duplicateAt) }
+      : {}),
+    ...Object.fromEntries(
+      Object.entries(c)
+        .filter(
+          ([k]) =>
+            k === "speed" ||
+            (index === 1
+              ? ["pages", "fault", "recovery"].includes(k)
+              : index === 2 &&
+                ["stock", "a", "b", "order", "strategy"].includes(k)),
+        )
+        .map(([k, v]) => [k, String(v)]),
+    ),
+  }).toString();
+  u.hash = "simulation";
+  return u;
 }
 function Simulation({
   index,
@@ -502,6 +630,8 @@ function Simulation({
   const q = new URLSearchParams(location.search);
   const initial = q.get("case") === caseIds[index] ? q : new URLSearchParams();
   const [c, set] = useState(() => config(initial));
+  const [drafts, editDrafts] = useState<Record<string, string>>({});
+  const invalid = Object.keys(drafts).length > 0;
   const frames = queueFrames(c),
     r = transact(c, c.strategy);
   const max = [6, frames.length - 1, r.conflict ? 5 : 3][index];
@@ -514,25 +644,30 @@ function Simulation({
         ),
   );
   const [playing, play] = useState(false),
-    [duplicate, send] = useState(initial.get("duplicate") === "1"),
+    [duplicateAt, send] = useState(
+      initial.get("duplicate") === "1"
+        ? Math.max(0, Math.min(step, Number(initial.get("at") ?? step) || 0))
+        : -1,
+    ),
     [shared, share] = useState("");
+  const duplicate = duplicateAt >= 0 && step >= duplicateAt;
   const [code, showCode] = useState(initial.get("tab") === "code");
   const failed = index === 1 && frames[step].stage === "failed",
     conflict = index === 2 && step === 3 && r.conflict;
   const end = step === max,
     blocked = !end && (failed || conflict);
   useEffect(() => {
-    if (!playing || end || blocked) return;
+    if (!playing || end || blocked || invalid) return;
     const id = setTimeout(
       () => move((s) => s + 1),
       (index === 1 ? 125 : 550) / c.speed,
     );
     return () => clearTimeout(id);
-  }, [step, playing, end, blocked, index, c.speed]);
+  }, [step, playing, end, blocked, invalid, index, c.speed]);
   function reset() {
     play(false);
     move(0);
-    send(false);
+    send(-1);
     share("");
   }
   function update(p: Partial<Config>) {
@@ -564,30 +699,68 @@ function Simulation({
       play(true);
     } else play(!playing);
   }
+  useEffect(() => {
+    const current = new URL(location.href);
+    if (
+      current.searchParams.get("case") !== caseIds[index] ||
+      current.hash !== "#simulation"
+    )
+      return;
+    const link = simulationLink(
+      index,
+      c,
+      t,
+      step,
+      code,
+      duplicate,
+      duplicateAt,
+    );
+    if (current.href !== link.href)
+      history.replaceState(history.state, "", link);
+  }, [index, c, t, step, code, duplicate, duplicateAt]);
+  function activateSimulation() {
+    const current = new URL(location.href);
+    if (
+      current.searchParams.get("case") !== caseIds[index] ||
+      current.hash !== "#simulation"
+    ) {
+      history.replaceState(
+        null,
+        "",
+        simulationLink(index, c, t, step, code, duplicate, duplicateAt),
+      );
+    }
+  }
   const props = { c, step, t, update };
   return (
-    <article className="playground panel" id="simulation" tabIndex={-1}>
+    <article
+      onChangeCapture={activateSimulation}
+      onClickCapture={activateSimulation}
+      className="playground panel"
+      id="simulation"
+      tabIndex={-1}
+    >
       <div className="section-bar">
         <b>
           {t("Project outcome", "業務実績", "Kết quả dự án")} · {item.result}{" "}
-          {index === 0 ? "· 6,000×" : index === 1 ? "· POST 30 s" : ""}
+          {index === 0
+            ? t("· 6,000×", "· 6,000倍", "· 6.000×")
+            : index === 1
+              ? "· POST 30 s"
+              : ""}
         </b>
         <button
           className="link"
           onClick={async () => {
-            const u = new URL(location.href);
-            u.search = new URLSearchParams({
-              view: q.get("view") || "recruiter",
-              lang: t("en", "ja", "vi"),
-              case: caseIds[index],
-              tab: code ? "code" : "compare",
-              step: String(step),
-              duplicate: duplicate ? "1" : "0",
-              ...Object.fromEntries(
-                Object.entries(c).map(([k, v]) => [k, String(v)]),
-              ),
-            }).toString();
-            u.hash = "simulation";
+            const u = simulationLink(
+              index,
+              c,
+              t,
+              step,
+              code,
+              duplicate,
+              duplicateAt,
+            );
             try {
               await navigator.clipboard.writeText(u.href);
               share("✓");
@@ -606,10 +779,51 @@ function Simulation({
         </summary>
         <p>{item.detail}</p>
       </details>
+      {conflict && !invalid && (
+        <div className="callout" role="status">
+          <b className="accent">
+            {t(
+              "Pending · Version conflict",
+              "保留・バージョン競合",
+              "Đang chờ · Xung đột phiên bản",
+            )}
+          </b>
+          <p>
+            {r.first} · {r.x} → DB {r.remaining} (v2). {r.second} ·{" "}
+            {t(
+              "Read v1. Reread stock before ordering",
+              "v1を読取。在庫を再確認してから注文",
+              "Đã đọc v1. Cần kiểm tra lại tồn trước khi đặt",
+            )}{" "}
+            {r.y}.
+          </p>
+        </div>
+      )}
+      {failed && (
+        <div className="callout" role="status">
+          <b>
+            {t("Failed", "失敗", "Lỗi")} · {frames[step].attempt}/3 ·{" "}
+            {frames[step].pages}/{c.pages}
+          </b>
+          <p>
+            {c.fault === "notify"
+              ? t(
+                  "PDF saved. Retry notification only.",
+                  "PDF保存済み。通知のみ再試行。",
+                  "Đã lưu PDF. Chỉ thử lại thông báo.",
+                )
+              : c.fault === "save"
+                ? t("Save failed", "保存失敗", "Lưu thất bại")
+                : t("Worker stopped", "ワーカー停止", "Worker đã dừng")}{" "}
+            · {frames[step].files} PDF / {frames[step].notifications}{" "}
+            {t("alerts", "通知", "thông báo")}
+          </p>
+        </div>
+      )}
       <div className="controls playback">
         <b>{t("Simulation", "シミュレーション", "Mô phỏng")}</b>
         <button
-          disabled={!step}
+          disabled={!step || invalid}
           onClick={() => {
             play(false);
             move(step - 1);
@@ -617,7 +831,7 @@ function Simulation({
         >
           ‹ {t("Previous", "前へ", "Trước")}
         </button>
-        <button className="gold" onClick={advance}>
+        <button className="gold" disabled={invalid} onClick={advance}>
           {end
             ? t("Replay", "再生", "Chạy lại")
             : failed
@@ -631,7 +845,7 @@ function Simulation({
                     : t("Run simulation", "開始", "Chạy mô phỏng")}
         </button>
         <button
-          disabled={end || blocked}
+          disabled={end || blocked || invalid}
           onClick={() => {
             play(false);
             move(step + 1);
@@ -639,7 +853,14 @@ function Simulation({
         >
           {t("Next", "次へ", "Tiếp")} ›
         </button>
-        <button onClick={reset}>{t("Reset", "リセット", "Đặt lại")}</button>
+        <button
+          onClick={() => {
+            editDrafts({});
+            reset();
+          }}
+        >
+          {t("Reset", "リセット", "Đặt lại")}
+        </button>
         <select
           aria-label={t("Speed", "速度", "Tốc độ")}
           value={c.speed}
@@ -661,9 +882,21 @@ function Simulation({
       {index === 0 ? (
         <SQL step={step} t={t} />
       ) : index === 1 ? (
-        <Queue {...props} duplicate={duplicate} send={() => send(true)} />
+        <Queue
+          {...props}
+          duplicate={duplicate}
+          duplicateAt={duplicateAt}
+          send={() => send(step)}
+        />
       ) : (
-        <Stock {...props} />
+        <Stock
+          {...props}
+          drafts={drafts}
+          edit={(d) => {
+            play(false);
+            editDrafts(d);
+          }}
+        />
       )}
       {code && (
         <aside>
@@ -672,7 +905,11 @@ function Simulation({
               [
                 "-- Exclude next midnight\nSELECT id FROM events WHERE created_at >= '2025-12-01' AND created_at < '2025-12-02';",
                 "// Publish only after durable storage\n$exports->storeOnce($jobId, $pdf);\n$notifications->sendOnce($jobId);",
-                "// Retry after a version mismatch\nUPDATE stock SET qty = qty - :amount, version = version + 1\nWHERE id = :id AND version = :expected AND qty >= :minimum;",
+                c.strategy === "none"
+                  ? "-- A stale value may overwrite a sale\nSELECT qty FROM stock WHERE id = :id;\nUPDATE stock SET qty = :next WHERE id = :id;"
+                  : c.strategy === "pessimistic"
+                    ? "-- Hold the row until commit\nSTART TRANSACTION;\nSELECT qty FROM stock WHERE id = :id FOR UPDATE;\nUPDATE stock SET qty = qty - :n WHERE id = :id AND qty >= :minimum;\nCOMMIT;"
+                    : "-- Retry after a version mismatch\nUPDATE stock SET qty = qty - :amount, version = version + 1\nWHERE id = :id AND version = :expected AND qty >= :minimum;",
               ][index]
             }
           </pre>
@@ -689,11 +926,23 @@ function Simulation({
                   "疑似コード。保存と通知に同じジョブIDを使います。",
                   "Mã giả. Dùng cùng mã tác vụ để tránh lưu và gửi trùng.",
                 ),
-                t(
-                  "Use the order quantity for both parameters. Recheck version and quantity if no row changed.",
-                  "注文数を両方に指定し、更新0件なら版と在庫を再確認。",
-                  "Dùng cùng lượng đặt cho hai tham số. Nếu không có dòng cập nhật, đọc lại phiên bản và tồn.",
-                ),
+                c.strategy === "none"
+                  ? t(
+                      "A stale write can erase a sale.",
+                      "古い値で上書きする危険があります。",
+                      "Ghi giá trị cũ có thể làm mất lần bán trước.",
+                    )
+                  : c.strategy === "pessimistic"
+                    ? t(
+                        "Keep transactions short. Check the affected row count before confirming a sale.",
+                        "短いトランザクションで更新件数を確認します。",
+                        "Giữ giao dịch ngắn. Kiểm tra số dòng cập nhật trước khi xác nhận.",
+                      )
+                    : t(
+                        "Use the order quantity for both parameters. Recheck version and quantity if no row changed.",
+                        "注文数を両方に指定し、更新0件なら版と在庫を再確認。",
+                        "Dùng cùng lượng đặt cho hai tham số. Nếu không có dòng cập nhật, đọc lại phiên bản và tồn.",
+                      ),
               ][index]
             }
           </p>
@@ -717,7 +966,7 @@ export function CaseStudies({
     <section id="projects">
       <div className="section-bar">
         <h2>
-          {t("Technical evidence", "技術課題と解決事例", "Bài toán kỹ thuật")}
+          {t("Engineering cases", "技術課題と解決事例", "Bài toán kỹ thuật")}
         </h2>
         {index !== null && (
           <button className="link" onClick={() => select(null)}>

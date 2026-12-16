@@ -33,6 +33,7 @@ test("view preference, URL overrides, case links and keyboard", async ({
   await page.locator(".work summary").first().click();
   await page.locator(".work .link").first().click();
   await expect(panel).toContainText("237");
+  await page.locator(".audience button").first().click();
   await page.getByRole("button", { name: "Terminal" }).click();
   await page.locator("dialog input").fill("contact");
   await page.locator("dialog input").press("Enter");
@@ -47,6 +48,7 @@ test("view preference, URL overrides, case links and keyboard", async ({
 });
 test("all lab demos, architecture, results and media", async ({ page }) => {
   await page.goto(url + "?view=engineer");
+  await page.locator("#card-0").click();
   for (let i = 0; i < 4; i++) {
     const card = page.locator("#lab-" + i);
     if (await page.locator(".labPick").isVisible())
@@ -69,6 +71,7 @@ test("all lab demos, architecture, results and media", async ({ page }) => {
       await expect(d).toContainText("Approved");
     }
     if (i === 3) {
+      await d.locator(".transcript summary").click();
       await d.locator(".cues button").nth(2).click();
       await expect(d).toContainText("Friday");
       await d.getByText("JP", { exact: true }).click();
@@ -161,7 +164,7 @@ test("E5.1 links, reload, history and drawer focus", async ({ page }) => {
   await expect
     .poll(() =>
       page
-        .locator("#lab")
+        .locator("#lab-0")
         .evaluate((x) => Math.abs(x.getBoundingClientRect().top)),
     )
     .toBeLessThan(105);
@@ -187,7 +190,7 @@ test("retry export and recheck stock", async ({ page }) => {
   await expect(page.locator(".queue")).toContainText("60 / 60");
   await page.locator(".case").last().click();
   await run.click();
-  await page.getByText("Retry B").click();
+  await run.filter({hasText:"Retry B"}).click();
   await expect(page.locator(".stock52")).toContainText("Retry complete");
   await expect(page.locator(".stock52 strong")).toHaveText("8");
 });

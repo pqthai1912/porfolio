@@ -111,7 +111,7 @@ test("sharing, paused steps, duplicate delivery and manual recovery", async ({
   );
   await panel.locator(".gold").click();
   await panel.getByText("Retry job").click();
-  await expect(panel.locator(".queue h3")).toContainText("164 / 237 · 69%");
+  await expect(panel.locator(".queue > h3")).toContainText("164 / 237 · 69%");
   await panel.getByText("Retry job").click();
   await expect(panel.locator("output")).toContainText("PASS");
   await panel.getByText("Duplicate job").click();
@@ -230,6 +230,7 @@ test("five bilingual cues, end of playback and tab teardown", async ({
 }) => {
   await page.goto(url + "?view=engineer&project=interpreter#lab");
   const lab = page.locator("#lab-3");
+  await lab.locator(".transcript summary").click();
   const trackButtons = lab.locator(".demo .section-bar .switch button");
   await expect(trackButtons).toHaveText(["EN", "JP"]);
   await page.evaluate(() => document.fonts.ready);
@@ -283,6 +284,7 @@ test("invoice requires seven matches, save, approval and starts fresh on reload"
   await page.goto(url + "?view=engineer&project=invoice#lab");
   const card = page.locator("#lab-2");
   await card.locator("[name=field1]").fill("000185");
+  await card.locator(".moreFields summary").click();
   const save = card.getByText("Save correction");
   for (const field of await card.locator("input").all()) {
     const value = await field.inputValue();

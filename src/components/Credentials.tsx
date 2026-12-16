@@ -1,8 +1,8 @@
-import { FaGraduationCap, FaLanguage } from "react-icons/fa";
+import { FaGraduationCap } from "react-icons/fa";
 import type { Translate } from "./profile";
 export function Credentials({ t }: { t: Translate }) {
   return (
-    <section className="education">
+    <section className="education" id="credentials">
       <div>
         <h2>{t("Education", "学歴", "Học vấn")}</h2>
         <div className="degree">
@@ -24,19 +24,6 @@ export function Credentials({ t }: { t: Translate }) {
                 "Học bổng đại học · 2020–2023",
               )}
             </p>
-          </div>
-        </div>
-        <h2>{t("Languages", "語学力", "Ngoại ngữ")}</h2>
-        <div className="degree">
-          <FaLanguage />
-          <div>
-            {t(
-              "Japanese · JLPT N4, studying toward N3",
-              "日本語 · JLPT N4、N3に向けて勉強中",
-              "Tiếng Nhật · JLPT N4, đang học N3",
-            )}
-            <br />
-            {t("English · B1", "英語 · B1", "Tiếng Anh · B1")}
           </div>
         </div>
       </div>

@@ -27,6 +27,7 @@ import PortfolioSections from "./PortfolioSections";
 import "./PortfolioDashboard.css";
 import "./E5.css";
 import "./E52.css";
+import "./E53.css";
 
 const params = new URLSearchParams(location.search);
 const portrait = "a";
@@ -51,13 +52,77 @@ export default function PortfolioDashboard() {
     return i >= 0 ? i : engineer ? 0 : null;
   });
   const [routeKey, setRouteKey] = useState(0);
-  const [lab, setLab] = useState<number | null>(null);
+  const [lab, setLab] = useState<number | null>(() => {
+    const n = labIds.indexOf(params.get("project") || "");
+    return n < 0 ? null : n;
+  });
+  function initialTarget(q: URLSearchParams) {
+    const id = location.hash.slice(1);
+    const code = caseIds.indexOf(q.get("case") ?? "");
+    const project = labIds.indexOf(q.get("project") ?? "");
+    const technical =
+      (q.get("view") ?? localStorage.getItem("view")) === "engineer";
+    return (
+      history.state?.fromCard ||
+      (project >= 0 && (!id || id === "lab")
+        ? "lab-" + project
+        : id === "projects" && !technical && code < 0
+          ? "lab"
+          : id || (code >= 0 ? "simulation" : "home"))
+    );
+  }
+  const destination = useRef(initialTarget(params));
+  useEffect(() => {
+    const target = destination.current;
+    if (!target) return;
+    let cancelled = false;
+    const cancel = () => {
+      cancelled = true;
+    };
+    const events = ["pointerdown", "wheel", "keydown", "touchstart"];
+    events.forEach((x) =>
+      window.addEventListener(x, cancel, { passive: true }),
+    );
+    const frame = requestAnimationFrame(async () => {
+      await document.fonts.ready;
+      // Firefox may focus the URL fragment after React mounts. Let the
+      // browser finish its initial navigation before targeting a nested card.
+      if (document.readyState !== "complete") {
+        await new Promise<void>((resolve) =>
+          window.addEventListener("load", () => resolve(), { once: true }),
+        );
+      }
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      if (cancelled) return;
+      destination.current = "";
+      if (target === "home" && !history.state?.fromCard) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+      const el = document.getElementById(target);
+      if (el) {
+        el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ behavior: "instant", block: "start" });
+      }
+      if (history.state?.fromCard && !location.hash.startsWith("#simulation")) {
+        window.scrollTo({ top: history.state.scroll, behavior: "instant" });
+        document
+          .getElementById(history.state.fromCard)
+          ?.focus({ preventScroll: true });
+      }
+    });
+    return () => {
+      cancel();
+      cancelAnimationFrame(frame);
+      events.forEach((x) => window.removeEventListener(x, cancel));
+    };
+  }, [routeKey]);
   useEffect(() => {
     const restore = () => {
       setMenu(false);
       const q = new URLSearchParams(location.search);
       setRouteKey((k) => k + 1);
-      const id = location.hash.slice(1);
       const code = caseIds.indexOf(q.get("case") ?? "");
       const project = labIds.indexOf(q.get("project") ?? "");
       const technical =
@@ -70,15 +135,7 @@ export default function PortfolioDashboard() {
       );
       setSelected(code >= 0 ? code : technical ? 0 : null);
       setLab(project >= 0 ? project : null);
-      const target =
-        project >= 0 && (!id || id === "lab")
-          ? "lab-" + project
-          : id || (code >= 0 ? "simulation" : "home");
-      requestAnimationFrame(() =>
-        document
-          .getElementById(target)
-          ?.scrollIntoView({ behavior: "instant" }),
-      );
+      destination.current = initialTarget(q);
     };
     const init = new URL(location.href);
     if (!init.searchParams.has("view")) {
@@ -90,7 +147,6 @@ export default function PortfolioDashboard() {
     }
     const previous = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    restore();
     const stopMedia = () =>
       document
         .querySelectorAll<HTMLMediaElement>("#lab audio, #lab video")
@@ -108,34 +164,38 @@ export default function PortfolioDashboard() {
   function navigate(id: string, project?: number) {
     window.dispatchEvent(new Event("portfolio-navigate"));
     const url = new URL(location.href);
-    const currentTab = url.searchParams.get("tab");
-    const sameLab =
-      id === "lab" &&
-      (project ?? lab ?? 0) === (lab ?? 0) &&
-      url.searchParams.get("project") === labIds[lab ?? 0];
-    if (id === "lab" && project === undefined && lab !== null) project = lab;
-    url.searchParams.delete("case");
-    for (const key of [...url.searchParams.keys()])
-      if (!["case", "lang", "view"].includes(key)) url.searchParams.delete(key);
+    const opening = project !== undefined && project >= 0;
+    const previous = document.activeElement?.id;
+    if (opening && !engineer) {
+      if (previous)
+        history.replaceState({ fromCard: previous, scroll: scrollY }, "");
+      url.searchParams.set("view", "engineer");
+      setEngineer(true);
+      setSelected(0);
+    }
+    if (id === "lab" && engineer && project === undefined && lab === null)
+      project = 0;
+    if (id === "lab" && lab !== null && project === undefined) project = lab;
+    const same =
+      project !== undefined &&
+      project === lab &&
+      url.searchParams.get("project") === labIds[project];
+    if (!same)
+      for (const key of [...url.searchParams.keys()])
+        if (!["lang", "view"].includes(key)) url.searchParams.delete(key);
     if (project !== undefined && project >= 0)
       url.searchParams.set("project", labIds[project]);
-    if (sameLab && currentTab) {
-      url.searchParams.set("project", labIds[lab ?? 0]);
-      url.searchParams.set("tab", currentTab);
-    }
     url.hash = id;
     if (location.href !== url.href) history.pushState(null, "", url);
     setMenu(false);
-    if (project !== undefined) setLab(project);
-    if (project === -1) return;
+    if (project !== undefined) setLab(project >= 0 ? project : null);
     requestAnimationFrame(() => {
-      const el = document.getElementById(
-        project !== undefined ? "lab-" + project : id,
-      );
-      if (!el) return;
-      el.tabIndex = -1;
-      el.focus({ preventScroll: true });
-      el.scrollIntoView();
+      const el = document.getElementById(opening ? "lab-" + project : id);
+      if (el) {
+        el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+        el.scrollIntoView();
+      }
     });
   }
   useEffect(() => {
@@ -275,12 +335,16 @@ export default function PortfolioDashboard() {
   function changeLang(next: Language) {
     const url = new URL(location.href);
     url.searchParams.set("lang", next);
-    history.replaceState(null, "", url);
+    history.replaceState(history.state, "", url);
     setLang(next);
   }
   function showProject(i: number | null) {
     window.dispatchEvent(new Event("portfolio-navigate"));
     const url = new URL(location.href);
+    if (i !== null && !engineer) {
+      url.searchParams.set("view", "engineer");
+      setEngineer(true);
+    }
     if (i === null) url.searchParams.delete("case");
     else url.searchParams.set("case", caseIds[i]);
     for (const key of [...url.searchParams.keys()])
@@ -290,6 +354,10 @@ export default function PortfolioDashboard() {
     if (i === null) {
       setSelected(null);
       return;
+    }
+    if (selected === i) {
+      destination.current = "simulation";
+      setRouteKey((k) => k + 1);
     }
     setSelected(i);
     requestAnimationFrame(() => {
@@ -402,7 +470,7 @@ export default function PortfolioDashboard() {
           >
             {(engineer
               ? ["home", "projects", "lab", "skills", "experience", "contact"]
-              : ["home", "experience", "projects", "lab", "skills", "contact"]
+              : ["home", "experience", "skills", "lab", "contact"]
             ).map((id) => (
               <a
                 key={id}
@@ -411,7 +479,11 @@ export default function PortfolioDashboard() {
                 onClick={() => setMenu(false)}
                 aria-current={current === id ? "location" : undefined}
               >
-                {nav[id as keyof typeof nav]}
+                {id === "lab" && !engineer
+                  ? t("Projects", "制作物", "Dự án")
+                  : id === "projects"
+                    ? t("Cases", "事例", "Bài toán")
+                    : nav[id as keyof typeof nav]}
               </a>
             ))}
           </nav>
@@ -444,7 +516,7 @@ export default function PortfolioDashboard() {
               ))}
             </div>
             <select
-              aria-label="Language"
+              aria-label={t("Language", "言語", "Ngôn ngữ")}
               value={lang}
               onChange={(e) => changeLang(e.target.value as Language)}
             >
@@ -551,7 +623,12 @@ export default function PortfolioDashboard() {
                 )}
               </div>
               <span className="location">
-                <FiMapPin /> Ho Chi Minh City, Vietnam
+                <FiMapPin />{" "}
+                {t(
+                  "Ho Chi Minh City, Vietnam",
+                  "ベトナム・ホーチミン市",
+                  "TP. Hồ Chí Minh, Việt Nam",
+                )}
               </span>
               {!engineer && (
                 <span className="location language-proof">

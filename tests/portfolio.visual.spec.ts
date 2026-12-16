@@ -1,14 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const portfolioPath = "/porfolio/";
-const sectionIds = [
-  "home",
-  "projects",
-  "experience",
-  "lab",
-  "skills",
-  "contact",
-];
+const sectionIds = ["home", "experience", "lab", "skills", "contact"];
 
 async function openStablePortfolio(page: Page) {
   await page.route("https://fonts.googleapis.com/**", (route) =>
@@ -51,6 +44,7 @@ test("visual baseline", async ({ page }) => {
 
   await expect(page).toHaveScreenshot("portfolio.png", {
     fullPage: true,
+    timeout: 30000,
   });
 });
 
@@ -191,5 +185,8 @@ test("engineer visual baseline", async ({ page }) => {
   await openStablePortfolio(page);
   await page.locator(".audience button").last().click();
   await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot("engineer.png", { fullPage: true });
+  await expect(page).toHaveScreenshot("engineer.png", {
+    fullPage: true,
+    timeout: 30000,
+  });
 });

@@ -12,6 +12,27 @@ import {
 const media = import.meta.env.BASE_URL + "e5/",
   updated = import.meta.env.BASE_URL + "e52/";
 type DemoProps = { t: Translate };
+const commits = [
+  "26fc7216a8cc10eb77605a90242ddb76bad2f986",
+  "8a6176b791abbf6cc1b33665954e51f6c097f374",
+  "d6139294459b87b99b15e156f9b8cd8ebb536216",
+  "63ccbc4ab0ddaf24299baa4ecc2d4b3f9edea84f",
+];
+function evidence(i: number) {
+  return [
+    "/tree/main/src/tests/Feature",
+    "/blob/main/BENCHMARK.md",
+    "/tree/main/tests",
+    "/blob/main/test_meeting.py",
+  ][i].replace("/main/", "/" + commits[i] + "/");
+}
+const option = (name: string) => new URLSearchParams(location.search).get(name);
+function remember(i: number, options: Record<string, string>) {
+  const u = new URL(location.href);
+  if (u.searchParams.get("project") !== labIds[i] || u.hash !== "#lab") return;
+  for (const [k, v] of Object.entries(options)) u.searchParams.set(k, v);
+  if (u.href !== location.href) history.replaceState(history.state, "", u);
+}
 const methods = [
   "test_login_returns_profile_and_tokens",
   "test_like_and_unlike_are_idempotent",
@@ -19,6 +40,18 @@ const methods = [
   "test_delete_is_logical_and_removes_link_tables",
 ];
 function Training({ t }: DemoProps) {
+  const samples = [
+    "HTTP 200 · authority 0 · accessToken + refreshToken",
+    "HTTP 201 × 2 · movieGood 1 → 0",
+    "HTTP 400 → 204 → 403 · recommendDisplayOrder 3",
+    "HTTP 204 · status 2 · " +
+      t(
+        "6 links cleared",
+        "関連6テーブルの紐付けを解除",
+        "Đã xóa liên kết ở 6 bảng",
+      ) +
+      " · HTTP 400",
+  ];
   const [step, set] = useState(4);
   useEffect(() => {
     if (step === 4) return;
@@ -35,6 +68,11 @@ function Training({ t }: DemoProps) {
           <FiPlay /> {t("Replay", "再生", "Phát lại")}
         </button>
       </div>
+      <progress
+        value={step}
+        max={4}
+        aria-label={t("Examples", "例", "Ví dụ")}
+      />
       {methods.map((name, i) => (
         <div className="testline" key={name}>
           {step > i ? <FiCheckCircle /> : "…"}
@@ -63,17 +101,69 @@ function Training({ t }: DemoProps) {
                 ),
               ][i]
             }
-            <a
-              className="link"
-              href={
-                profile(t).labs[0].url +
-                "/blob/main/src/tests/Feature/" +
-                (i ? "Movie" : "Auth") +
-                "ApiTest.php"
-              }
-            >
-              <code>{name} ↗</code>
-            </a>
+            <details open={i === 1}>
+              <summary>
+                {
+                  [
+                    t("Authentication", "認証", "Xác thực"),
+                    t("Idempotency", "冪等性", "Chống trùng"),
+                    t(
+                      "Validation & permissions",
+                      "入力・権限",
+                      "Dữ liệu và quyền",
+                    ),
+                    t("Data integrity", "整合性", "Toàn vẹn dữ liệu"),
+                  ][i]
+                }
+              </summary>
+              {[
+                t(
+                  "Profile and tokens returned",
+                  "プロフィールとトークンを取得",
+                  "Trả hồ sơ và token",
+                ),
+                t(
+                  "Two likes → 1 record. Unlike → 0.",
+                  "いいね2回で1件、解除後0件",
+                  "Thích hai lần → 1 bản ghi. Bỏ thích → 0.",
+                ),
+                t(
+                  "Invalid or unauthorized requests rejected",
+                  "不正入力・権限不足は拒否",
+                  "Từ chối dữ liệu sai hoặc thiếu quyền",
+                ),
+                t(
+                  "Soft deletion, links removed",
+                  "論理削除・関連解除",
+                  "Xóa mềm và gỡ liên kết",
+                ),
+              ]
+                .slice(i, i + 1)
+                .map((value) => (
+                  <div key={i} className="sampleCheck">
+                    <p>
+                      {t("Expected", "期待値", "Kỳ vọng")} · {value}
+                    </p>
+                    <p className="good">
+                      {t("Actual (sample)", "結果（例）", "Thực tế (mẫu)")} ·{" "}
+                      {step > i ? "✓ " + samples[i] : "…"}
+                    </p>
+                  </div>
+                ))}
+              <a
+                className="link"
+                href={
+                  profile(t).labs[0].url +
+                  "/blob/" +
+                  commits[0] +
+                  "/src/tests/Feature/" +
+                  (i ? "Movie" : "Auth") +
+                  "ApiTest.php"
+                }
+              >
+                <code>{name} ↗</code>
+              </a>
+            </details>
           </div>
         </div>
       ))}
@@ -95,8 +185,11 @@ const servers = ["Node.js", "Laravel Apache", "artisan serve"],
     [0.95, 342.45, 1584.01],
   ];
 function Benchmark({ t }: DemoProps) {
-  const [metric, set] = useState(1),
-    [smoke, switchRun] = useState(false);
+  const metrics = ["rps", "p95", "p99"];
+  const [metric, set] = useState(() =>
+      option("metric") === "p99" ? 2 : option("metric") === "rps" ? 0 : 1,
+    ),
+    [smoke, switchRun] = useState(() => option("run") === "smoke");
   const limit = [0, 300, 1000][metric],
     scale = [50, 1200, 1800][metric];
   return (
@@ -109,7 +202,13 @@ function Benchmark({ t }: DemoProps) {
           <button
             key={i}
             aria-pressed={smoke === !!i}
-            onClick={() => switchRun(!!i)}
+            onClick={() => {
+              switchRun(!!i);
+              remember(1, {
+                run: i ? "smoke" : "load",
+                metric: metrics[metric],
+              });
+            }}
           >
             {x}
           </button>
@@ -118,6 +217,13 @@ function Benchmark({ t }: DemoProps) {
       {smoke ? (
         <>
           <h3>Node.js · 16/12/2026</h3>
+          <p>
+            {t(
+              "Separate runs: the CLI video lasts 10 seconds. The load test lasts 4 minutes.",
+              "動画は別の10秒間の実行です。負荷試験は4分間です。",
+              "Video CLI 10 giây và bài tải 4 phút là hai lần chạy riêng.",
+            )}
+          </p>
           <p>1 VU · 30 s · 65 HTTP · 94/94 ✓ · p95 1.91 ms</p>
           <a className="link" href={updated + "smoke.txt"}>
             {t(
@@ -131,17 +237,34 @@ function Benchmark({ t }: DemoProps) {
       ) : (
         <>
           <p>02-load · Windows · 21/11/2026 · 30 s ↑ · 3 min · 30 s ↓</p>
-          <div className="switch">
+          <div className="switch metricTabs">
             {["req/s ↑", "p95 · ms ↓", "p99 · ms ↓"].map((x, i) => (
               <button
                 key={x}
                 aria-pressed={metric === i}
-                onClick={() => set(i)}
+                onClick={() => {
+                  set(i);
+                  remember(1, { metric: metrics[i], run: "load" });
+                }}
               >
                 {x}
               </button>
             ))}
           </div>
+          <p>
+            {metric === 0
+              ? t(
+                  "Requests completed per second. Higher is better.",
+                  "毎秒のリクエスト処理数。高いほど良好です。",
+                  "Số yêu cầu xử lý mỗi giây. Càng cao càng tốt.",
+                )
+              : (metric === 1 ? "95%" : "99%") +
+                t(
+                  " of requests completed within the time shown. Lower is better.",
+                  " のリクエストが表示時間以内に完了。短いほど良好です。",
+                  " yêu cầu hoàn thành trong thời gian hiển thị. Càng thấp càng tốt.",
+                )}
+          </p>
           {limit > 0 && (
             <small>
               {metric === 1 ? "p95" : "p99"} &lt; {limit} ms
@@ -168,7 +291,13 @@ function Benchmark({ t }: DemoProps) {
               </div>
             );
           })}
-          <p>{profile(t).labs[1].detail}</p>
+          <p>
+            {t(
+              "On this machine, artisan serve exceeded both latency thresholds. This is a development server.",
+              "この環境で artisan serve は両方の基準を超えました。開発用サーバーでの測定です。",
+              "Trên máy thử nghiệm, máy chủ phát triển artisan serve vượt cả hai ngưỡng độ trễ.",
+            )}
+          </p>
         </>
       )}
     </>
@@ -198,14 +327,49 @@ function Invoice({ t }: DemoProps) {
     t("Total", "合計", "Tổng"),
   ];
   const valid = fields.every((x, i) => x === original[i]);
+  const input = (i: number) => (
+    <label key={i}>
+      {labels[i]} · PDF <b>{original[i]}</b>
+      <input
+        name={"field" + i}
+        disabled={status === 2}
+        aria-invalid={fields[i] !== original[i]}
+        value={fields[i]}
+        onChange={(e) => {
+          edit(fields.map((x, j) => (j === i ? e.target.value : x)));
+          set(0);
+        }}
+      />
+    </label>
+  );
+  const matches = fields.filter((x, i) => x === original[i]).length;
   return (
-    <div className="split">
+    <div className="split invoice53">
+      <div className="wide">
+        <strong className={valid ? "good" : "bad"}>
+          {matches}/7 ·{" "}
+          {valid
+            ? t("All fields match", "全項目一致", "Đã khớp")
+            : t("Simulated mismatch", "不一致の例", "Sai lệch giả lập")}
+        </strong>
+        <p>
+          {t(
+            "The app read 000185 correctly. We entered 000184 manually to demonstrate review.",
+            "読取結果は000185です。確認手順の例として手動で000184を入力しました。",
+            "Ứng dụng đọc đúng 000185. Số 000184 được nhập sai có chủ đích để minh họa.",
+          )}
+        </p>
+        <a
+          className="link"
+          href={updated + "invoice.pdf"}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Northwind Parts · PDF #000185 ↗
+        </a>
+      </div>
       <div className="paper">
         <h3>Northwind Parts</h3>
-        <a href={updated + "invoice.pdf"} target="_blank" rel="noreferrer">
-          PDF #000185 ↗
-        </a>
-        <hr />
         {original.map((x, i) => (
           <p key={i}>
             {labels[i]} <b>{x}</b>
@@ -213,30 +377,27 @@ function Invoice({ t }: DemoProps) {
         ))}
       </div>
       <div>
-        <b className={valid ? "good" : "bad"}>
-          {valid
-            ? t("All fields match", "全項目一致", "Đã khớp 7 trường")
-            : t(
-                "Simulated mismatch · Check the PDF",
-                "不一致の例・原本と照合",
-                "Sai lệch giả lập · Kiểm tra PDF",
-              )}
-        </b>
-        {fields.map((x, i) => (
-          <label key={i}>
-            {labels[i]}
-            <input
-              name={"field" + i}
-              disabled={status === 2}
-              aria-invalid={x !== original[i]}
-              value={x}
-              onChange={(e) => {
-                edit(fields.map((v, j) => (j === i ? e.target.value : v)));
+        <div className="callout">
+          {input(1)}
+          {fields[1] !== original[1] && (
+            <button
+              className="link"
+              onClick={() => {
+                edit(fields.map((x, j) => (j === 1 ? original[1] : x)));
                 set(0);
               }}
-            />
-          </label>
-        ))}
+            >
+              {t("Use PDF value", "原本の値を使用", "Dùng số từ PDF")} →
+            </button>
+          )}
+        </div>
+        <details className="moreFields">
+          <summary>
+            {t("Other fields", "その他の項目", "Các trường còn lại")} ·{" "}
+            {matches - Number(fields[1] === original[1])}/6
+          </summary>
+          {[0, 2, 3, 4, 5, 6].map(input)}
+        </details>
         <div className="controls">
           <button disabled={!valid || !!status} onClick={() => set(1)}>
             {t("Save correction", "修正を保存", "Lưu chỉnh sửa")}
@@ -258,6 +419,13 @@ function Invoice({ t }: DemoProps) {
           </button>
         </div>
       </div>
+      <small className="wide">
+        {t(
+          "Original extraction · 000185",
+          "読取結果 · 000185",
+          "Trích xuất ban đầu · 000185",
+        )}
+      </small>
       <output className="wide">
         {t("Demo history", "操作履歴", "Lịch sử mô phỏng")} · 000184{" "}
         {status >= 1 && "→ 000185"}{" "}
@@ -266,13 +434,23 @@ function Invoice({ t }: DemoProps) {
     </div>
   );
 }
-const peaks = [
-  97, 87, 81, 80, 17, 4, 4, 97, 97, 60, 96, 88, 94, 94, 29, 4, 4, 4, 4, 4, 4,
-  76, 75, 67, 72, 24, 4, 4, 75, 76, 66, 69, 68, 68, 43, 4, 4, 4, 4, 4, 4, 75,
-  71, 90, 73, 88, 74, 84, 76, 92, 98, 67, 4, 4, 4, 4, 4, 4, 74, 71, 73, 73, 57,
-  72, 62, 74, 69, 67, 58, 21, 4, 4, 4, 4, 4, 4, 96, 65, 5, 4, 4, 90, 81, 76, 78,
-  93, 78, 85, 97, 56, 4, 4, 4, 4, 4, 4,
-];
+// Peak amplitude per 1% of each PCM file, with a 4% visual floor.
+const waveforms = {
+  en: [
+    96, 76, 56, 67, 4, 4, 4, 96, 95, 55, 94, 62, 89, 89, 72, 4, 4, 4, 4, 4, 4,
+    4, 59, 57, 46, 53, 8, 4, 4, 56, 58, 52, 48, 47, 47, 39, 4, 4, 4, 4, 4, 4, 4,
+    57, 67, 83, 78, 79, 56, 72, 59, 85, 96, 46, 4, 4, 4, 4, 4, 4, 4, 56, 54, 45,
+    55, 40, 52, 40, 55, 49, 41, 33, 4, 4, 4, 4, 4, 4, 4, 93, 43, 10, 4, 4, 82,
+    76, 66, 59, 87, 64, 73, 80, 95, 4, 4, 4, 4, 4, 4, 4,
+  ],
+  ja: [
+    46, 38, 46, 9, 4, 4, 4, 42, 39, 58, 48, 43, 51, 43, 39, 31, 11, 4, 4, 4, 4,
+    4, 64, 50, 4, 4, 4, 4, 64, 38, 32, 30, 31, 36, 32, 4, 4, 4, 4, 4, 4, 4, 4,
+    53, 49, 55, 37, 41, 51, 38, 42, 34, 43, 46, 40, 22, 4, 4, 4, 4, 16, 37, 65,
+    50, 31, 49, 44, 49, 36, 39, 56, 38, 33, 39, 4, 4, 4, 4, 4, 36, 44, 43, 4, 4,
+    4, 30, 60, 44, 39, 53, 46, 71, 40, 42, 38, 47, 4, 4, 4, 4,
+  ],
+};
 const lines = [
   [
     0,
@@ -312,10 +490,15 @@ const lines = [
 ] as const;
 function Meeting({ t }: DemoProps) {
   const player = useRef<HTMLAudioElement>(null);
-  const [jp, setJp] = useState(false);
+  const cue = Number(option("cue"));
+  const startAt =
+    lines[Number.isInteger(cue) && cue >= 1 && cue <= 5 ? cue - 1 : 0][0];
+  const [jp, setJp] = useState(() => option("track") === "ja");
+  const peaks = jp ? waveforms.ja : waveforms.en;
+  const [audioError, fail] = useState(false);
   const resume = useRef(false);
-  const pending = useRef<number | null>(null);
-  const [time, seek] = useState(0);
+  const pending = useRef<number | null>(startAt || null);
+  const [time, seek] = useState<number>(startAt);
   useEffect(() => {
     const stop = () => {
       resume.current = false;
@@ -324,7 +507,28 @@ function Meeting({ t }: DemoProps) {
     return () => window.removeEventListener("portfolio-navigate", stop);
   }, []);
   const active = lines.filter((l) => l[0] <= time).length - 1;
+  useEffect(() => {
+    remember(3, { track: jp ? "ja" : "en", cue: String(active + 1) });
+  }, [jp, active]);
+  function playLine(n: number) {
+    const a = player.current;
+    if (!a || !lines[n]) return;
+    const start = lines[n][0];
+    seek(start);
+    fail(false);
+    if (a.readyState < 1) {
+      pending.current = start;
+      resume.current = true;
+      a.load();
+      return;
+    }
+    a.currentTime = start;
+    void a.play().catch(() => {
+      if (a === player.current) fail(true);
+    });
+  }
   function switchTrack(nextJp: boolean) {
+    fail(false);
     const audio = player.current;
     if (!audio || jp === nextJp) return;
     resume.current = resume.current || !audio.paused;
@@ -336,7 +540,7 @@ function Meeting({ t }: DemoProps) {
   return (
     <>
       <div className="section-bar">
-        <b>{t("Audio & captions", "音声と字幕", "Âm thanh và phụ đề")}</b>
+        <b>{t("Source audio", "原音", "Âm thanh nguồn")}</b>
         <div className="switch">
           {["EN", "JP"].map((x, i) => (
             <button
@@ -349,6 +553,9 @@ function Meeting({ t }: DemoProps) {
           ))}
         </div>
       </div>
+      <small>
+        → {t("Vietnamese translation", "ベトナム語訳", "Bản dịch tiếng Việt")}
+      </small>
       <div aria-hidden="true" className="wave">
         {peaks.map((v, i) => (
           <i
@@ -368,6 +575,7 @@ function Meeting({ t }: DemoProps) {
         ref={player}
         controls
         preload="metadata"
+        onError={() => fail(true)}
         src={media + (jp ? "sample-ja.wav" : "sample.wav")}
         onLoadedMetadata={({ currentTarget }) => {
           if (pending.current !== null) {
@@ -383,31 +591,63 @@ function Meeting({ t }: DemoProps) {
           if (pending.current === null) seek(e.currentTarget.currentTime);
         }}
       />
-      <div className="cues">
-        {lines.map(([start, speaker], i) => (
-          <button
-            key={start}
-            aria-pressed={i === active}
-            onClick={() => {
-              if (player.current) {
-                seek(start);
-                if (player.current.readyState < 1) {
-                  pending.current = start;
-                  resume.current = true;
-                  player.current.load();
-                  return;
-                }
-                player.current.currentTime = start;
-                void player.current.play().catch(() => {});
-              }
-            }}
-          >
-            {speaker} · {start}s
+      {audioError && (
+        <p role="alert">
+          {t(
+            "Audio unavailable. Retry the line.",
+            "音声を再試行してください。",
+            "Không tải được âm thanh. Hãy thử phát lại câu.",
+          )}
+        </p>
+      )}
+      <div className="callout currentLine" aria-live="polite">
+        <div className="section-bar">
+          <b className={active % 2 ? "accent" : "speaker"}>
+            {lines[active][1]} · {lines[active][0]}s
+          </b>
+          <button className="link" onClick={() => playLine(active)}>
+            ↻ {t("Replay line", "もう一度", "Nghe lại")}
           </button>
-        ))}
+        </div>
+        <h3 lang={jp ? "ja" : "en"}>{lines[active][jp ? 3 : 2]}</h3>
+        <p lang="vi">{lines[active][4]}</p>
       </div>
-      <p>{lines[active][jp ? 3 : 2]}</p>
-      <small>{lines[active][4]}</small>
+      <div className="section-bar">
+        <button
+          className="link"
+          disabled={!active}
+          onClick={() => playLine(active - 1)}
+        >
+          ‹ {t("Previous", "前へ", "Trước")}
+        </button>
+        <button
+          className="link"
+          disabled={active === 4}
+          onClick={() => playLine(active + 1)}
+        >
+          {t("Next", "次へ", "Tiếp")} ›
+        </button>
+      </div>
+      <details className="transcript">
+        <summary>
+          {t("Transcript", "文字起こし", "Hội thoại")} · {active + 1}/5
+        </summary>
+        <div className="cues">
+          {lines.map(([start, speaker, en, ja, vi], i) => (
+            <button
+              key={start}
+              aria-pressed={i === active}
+              onClick={() => playLine(i)}
+            >
+              <b className={i % 2 ? "accent" : "speaker"}>
+                {speaker} · {start}s
+              </b>
+              <span lang={jp ? "ja" : "en"}>{jp ? ja : en}</span>
+              <small lang="vi">{vi}</small>
+            </button>
+          ))}
+        </div>
+      </details>
     </>
   );
 }
@@ -567,7 +807,9 @@ function Architecture({ t, i }: Section) {
   );
 }
 function Movie({ t, i }: Section) {
-  const [terminal, set] = useState(false),
+  const [terminal, set] = useState(
+      () => i === 0 && option("video") === "phpunit",
+    ),
     [time, seek] = useState(0),
     [cc, toggle] = useState(true);
   const src = terminal
@@ -710,6 +952,7 @@ function Movie({ t, i }: Section) {
               aria-pressed={terminal === !!n}
               onClick={() => {
                 set(!!n);
+                remember(0, { video: n ? "phpunit" : "ui" });
                 seek(0);
               }}
             >
@@ -731,7 +974,7 @@ function Movie({ t, i }: Section) {
         poster={src + ".jpg"}
         src={src + ".webm"}
       />
-      <div className="controls">
+      <div className="controls captions">
         <button aria-pressed={cc} onClick={() => toggle(!cc)}>
           CC
         </button>
@@ -772,6 +1015,11 @@ function Project({ i, t }: Section) {
       project: labIds[i],
       tab: tabs[n],
     }).toString();
+    if (tab === n && option("project") === labIds[i])
+      for (const k of ["metric", "run", "video", "cue", "track"]) {
+        const val = option(k);
+        if (val) u.searchParams.set(k, val);
+      }
     u.hash = "lab";
     return u.href;
   }
@@ -893,18 +1141,7 @@ function Project({ i, t }: Section) {
                 PHPUnit · 16/12/2026 ↗
               </a>
             )}
-            <a
-              className="link"
-              href={
-                item.url +
-                [
-                  "/tree/main/src/tests/Feature",
-                  "/blob/main/BENCHMARK.md",
-                  "/tree/main/tests",
-                  "/blob/main/test_meeting.py",
-                ][i]
-              }
-            >
+            <a className="link" href={item.url + evidence(i)}>
               {i === 1
                 ? "BENCHMARK.md"
                 : t("Test source", "テストコード", "Mã kiểm thử")}{" "}
@@ -913,7 +1150,7 @@ function Project({ i, t }: Section) {
             {i === 3 && (
               <a
                 className="link"
-                href={item.url + "/blob/main/test_addressing.py"}
+                href={item.url + "/blob/" + commits[i] + "/test_addressing.py"}
               >
                 test_addressing.py ↗
               </a>
@@ -923,6 +1160,9 @@ function Project({ i, t }: Section) {
           <Movie t={t} i={i} />
         )}
       </div>
+      <a className="link pinned" href={item.url + evidence(i)}>
+        {t("Evidence", "検証資料", "Bằng chứng")} · {commits[i].slice(0, 7)} ↗
+      </a>
       <a className="link repo" href={item.url}>
         <FiGithub /> GitHub · {item.url.split("/").pop()} ↗
       </a>
@@ -932,6 +1172,7 @@ function Project({ i, t }: Section) {
 export function Lab({
   t,
   active,
+  engineer,
   choose,
 }: DemoProps & {
   engineer: boolean;
@@ -940,9 +1181,59 @@ export function Lab({
 }) {
   const { labs } = profile(t),
     i = active ?? 0;
+  const results = [
+    t(
+      "19 tests · 121 assertions",
+      "19件・121アサーション",
+      "19 ca · 121 phép kiểm tra",
+    ),
+    t(
+      "94/94 checks · 30 s smoke",
+      "30秒間・94/94件成功",
+      "94/94 kiểm tra · 30 giây",
+    ),
+    t("20 tests · 7 fields reviewed", "20件・7項目", "20 ca · 7 trường"),
+    t("6 tests · EN / JP → VI", "6件・英日 → 越", "6 ca · EN / JP → VI"),
+  ];
+  if (active === null)
+    return (
+      <section id="lab" className="selectedLab">
+        <div className="section-bar">
+          <h2>
+            {engineer
+              ? t("Project Lab", "個人開発", "Dự án cá nhân")
+              : t("Selected projects", "制作物", "Dự án tiêu biểu")}
+          </h2>
+          <button className="link" onClick={() => choose(0)}>
+            {t("Open Lab", "ラボを開く", "Mở Lab")} ↗
+          </button>
+        </div>
+        <div className={engineer ? "cards53 miniLab" : "cards53"}>
+          {labs.map((x, n) => (
+            <button
+              className="panel"
+              key={n}
+              id={"card-" + n}
+              onClick={() => choose(n)}
+            >
+              <small>
+                0{n + 1} / {x.stack}
+              </small>
+              <strong>{x.title}</strong>
+              <span>{x.summary}</span>
+              <b>{results[n]}</b>
+              <i>{t("View demo", "デモを見る", "Xem demo")} →</i>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
   return (
     <section id="lab">
       <h2>{t("Project Lab", "個人開発", "Dự án cá nhân")}</h2>
+      <button className="link allLab" onClick={() => choose(-1)}>
+        ← {t("All projects", "一覧", "Tất cả dự án")}
+      </button>
       <div className="labGrid">
         <div className="labMenu">
           {labs.map((x, n) => (
@@ -959,18 +1250,32 @@ export function Lab({
             </button>
           ))}
         </div>
-        <select
-          className="labPick"
-          aria-label={t("Project", "プロジェクト", "Dự án")}
-          value={i}
-          onChange={(e) => choose(+e.target.value)}
-        >
-          {labs.map((x, n) => (
-            <option key={n} value={n}>
-              {x.title}
-            </option>
-          ))}
-        </select>
+        <div className="mobilePick">
+          <button
+            aria-label={t("Previous project", "前の作品", "Dự án trước")}
+            onClick={() => choose((i + 3) % 4)}
+          >
+            ‹
+          </button>
+          <select
+            className="labPick"
+            aria-label={t("Project", "プロジェクト", "Dự án")}
+            value={i}
+            onChange={(e) => choose(+e.target.value)}
+          >
+            {labs.map((x, n) => (
+              <option key={n} value={n}>
+                0{n + 1}/04 · {x.title}
+              </option>
+            ))}
+          </select>
+          <button
+            aria-label={t("Next project", "次の作品", "Dự án tiếp")}
+            onClick={() => choose((i + 1) % 4)}
+          >
+            ›
+          </button>
+        </div>
         <Project key={i} t={t} i={i} />
       </div>
     </section>

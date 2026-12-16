@@ -14,7 +14,16 @@ import {
   FiCode,
 } from "react-icons/fi";
 import { FaLaravel, FaVuejs, FaDatabase, FaAws } from "react-icons/fa";
-import { cv, email, github, profile, type Translate } from "./profile";
+import {
+  translate,
+  languages,
+  type Language,
+  cv,
+  email,
+  github,
+  profile,
+  type Translate,
+} from "./profile";
 import { CaseStudies } from "./CaseStudies";
 import { Credentials } from "./Credentials";
 import { Lab } from "./Lab";
@@ -63,8 +72,13 @@ export default function PortfolioSections({
 }: Props) {
   const { nav, projects, labs } = profile(t);
   const preview = useRef<HTMLDialogElement>(null);
+  const [printLang, printIn] = useState<Language>("en");
+  const pt = translate(printLang);
+  const printed = profile(pt);
   const [group, setGroup] = useState(0);
-  const [skill, setSkill] = useState(0);
+  const [skill, setSkill] = useState(() =>
+    window.matchMedia("(max-width: 720px)").matches ? -1 : 0,
+  );
   const [copied, copy] = useState("");
 
   const dates = t(
@@ -75,24 +89,36 @@ export default function PortfolioSections({
   const stats = [
     [
       FiZap,
-      "6,000×",
-      t("SQL speedup", "SQLの高速化", "Tăng tốc SQL"),
-      projects[0].result,
+      t("30 min → 0.3 sec", "30分 → 0.3秒", "30 phút → 0,3 giây"),
+      t(
+        "SQL query optimization",
+        "SQLクエリの高速化",
+        "Tối ưu một truy vấn SQL",
+      ),
+      t(
+        "6,000× faster for one query",
+        "対象のクエリを6,000倍に高速化",
+        "Nhanh hơn 6.000 lần",
+      ),
     ],
     [
       FiFileText,
-      "237",
-      t("pages per PDF", "ページのPDF出力", "trang PDF"),
-      t("Background processing", "非同期処理", "Xử lý nền"),
+      t("237 pages", "237ページ", "237 trang PDF"),
+      t("Background PDF export", "PDFの非同期出力", "Chuyển sang xử lý nền"),
+      t(
+        "Avoided a 30-second request timeout",
+        "30秒のタイムアウトを回避",
+        "Tránh giới hạn 30 giây của yêu cầu",
+      ),
     ],
     [
       FiUsers,
-      "3",
-      t("teammates mentored", "名の育成", "đồng nghiệp"),
+      t("3 teammates", "3名", "3 đồng nghiệp"),
+      t("Technical mentoring", "チームメンバーの育成", "Hướng dẫn kỹ thuật"),
       t(
         "Independent in under a month",
         "1か月未満で独り立ち",
-        "Tự làm việc sau chưa đầy một tháng",
+        "Làm việc độc lập sau chưa đầy một tháng",
       ),
     ],
   ] as const;
@@ -117,17 +143,17 @@ export default function PortfolioSections({
                     {
                       [
                         t(
-                          "Cut one query from 30 minutes to 0.3 seconds.",
+                          "I reviewed the MySQL plan and filters to cut a query from 30 minutes to 0.3 seconds.",
                           "クエリを30分から0.3秒に短縮。",
                           "Giảm thời gian một truy vấn từ 30 phút xuống 0,3 giây.",
                         ),
                         t(
-                          "Moved a 237-page PDF export past the 30-second request limit using background jobs.",
+                          "I moved a 237-page PDF export to a Laravel queue to avoid the 30-second request timeout.",
                           "237ページのPDFを非同期出力し、30秒の制限を回避。",
-                          "Dùng tác vụ nền để xuất PDF 237 trang vượt giới hạn 30 giây.",
+                          "Tôi chuyển việc xuất PDF 237 trang sang xử lý nền để tránh giới hạn 30 giây của yêu cầu.",
                         ),
                         t(
-                          "Used database locks to protect concurrent inventory updates.",
+                          "I chose locking strategies to protect stock during simultaneous updates.",
                           "ロックで在庫の同時更新を制御。",
                           "Dùng khóa để bảo vệ dữ liệu tồn kho khi cập nhật đồng thời.",
                         ),
@@ -156,7 +182,7 @@ export default function PortfolioSections({
         </h3>
         <p>
           {t(
-            "I investigate production issues and check fixes against business rules and edge cases.",
+            "I investigated production issues and expanded regression tests with the real estate team.",
             "本番障害を調査し、業務ルールと境界条件に照らして修正を検証します。",
             "Tôi điều tra lỗi production, đối chiếu bản sửa với quy tắc nghiệp vụ và kiểm tra các trường hợp biên.",
           )}
@@ -170,9 +196,9 @@ export default function PortfolioSections({
         </h3>
         <p>
           {t(
-            "I helped three teammates work independently in under a month. Expanded tests helped our real estate team keep its bug rate below 3% each quarter in 2025.",
-            "3名が1か月以内に自立して業務を担当できるよう支援しました。不動産案件ではテストを拡充し、2025年の全四半期で不具合率3%未満の維持に貢献しました。",
-            "Tôi hướng dẫn 3 đồng nghiệp tự đảm nhận công việc trong chưa đầy một tháng. Việc mở rộng kiểm thử góp phần duy trì tỷ lệ lỗi dưới 3% ở từng quý năm 2025 của dự án bất động sản.",
+            "I helped three teammates work independently in under a month.",
+            "3名が1か月未満で自立して業務を担当できるよう支援しました。",
+            "Tôi hướng dẫn 3 đồng nghiệp làm việc độc lập trong chưa đầy một tháng.",
           )}
         </p>
         <div className="proof">
@@ -188,7 +214,7 @@ export default function PortfolioSections({
   const evidence = (
     <section id="skills" key="skills">
       <h2>
-        {t("Skills & credentials", "スキル・資格", "Kỹ năng và chứng chỉ")}
+        {t("Skills & languages", "スキル・語学力", "Kỹ năng và ngoại ngữ")}
       </h2>
       <div className="skills-body">
         <div>
@@ -243,7 +269,18 @@ export default function PortfolioSections({
             </div>
           ))}
         </div>
-        <Credentials t={t} />
+        <div className="panel spoken">
+          <h3>{t("Languages", "語学力", "Ngoại ngữ")}</h3>
+          <p>
+            {t("Japanese", "日本語", "Tiếng Nhật")} <b>JLPT N4</b>
+          </p>
+          <small>
+            {t("Studying toward N3", "N3に向けて勉強中", "Đang học N3")}
+          </small>
+          <p>
+            {t("English", "英語", "Tiếng Anh")} <b>Cambridge B1 PET</b>
+          </p>
+        </div>
       </div>
     </section>
   );
@@ -264,10 +301,13 @@ export default function PortfolioSections({
       {!engineer && (
         <div className="wrap brief">
           <div className="section-bar">
-            <h2>{t("Quick summary", "実績概要", "Thành tích nổi bật")}</h2>
+            <h2>{t("Highlights", "実績概要", "Thành tích nổi bật")}</h2>
             <button
               className="link"
-              onClick={() => preview.current?.showModal()}
+              onClick={() => {
+                printIn(t("en", "ja", "vi") as Language);
+                preview.current?.showModal();
+              }}
             >
               <FiPrinter /> {t("Print profile", "印刷・PDF保存", "In hồ sơ")}
             </button>
@@ -294,6 +334,17 @@ export default function PortfolioSections({
         ref={preview}
       >
         <div className="section-bar">
+          <div className="switch">
+            {languages.map((l) => (
+              <button
+                key={l}
+                aria-pressed={l === printLang}
+                onClick={() => printIn(l)}
+              >
+                {l === "ja" ? "JP" : l.toUpperCase()}
+              </button>
+            ))}
+          </div>
           <button className="gold" onClick={() => window.print()}>
             <FiPrinter />{" "}
             {t("Print / Save PDF", "印刷・PDF保存", "In / Lưu PDF")}
@@ -302,14 +353,21 @@ export default function PortfolioSections({
             {t("Close", "閉じる", "Đóng")} ×
           </button>
         </div>
-        <div className="printProfile">
+        <div className="printProfile" lang={printLang}>
           <h1>Phan Quang Thai</h1>
           <h2>PHP Full-stack Developer</h2>
           <p>
             Ho Chi Minh City · {email} · {github}
           </p>
-          <h3>Briswell Viet Nam Co., Ltd · {dates}</h3>
-          {projects.map((x) => (
+          <h3>
+            Briswell Viet Nam Co., Ltd ·{" "}
+            {pt(
+              "Feb 2023 – Oct 2026",
+              "2023年2月〜2026年10月",
+              "02/2023 – 10/2026",
+            )}
+          </h3>
+          {printed.projects.map((x) => (
             <div key={x.title}>
               <h4>
                 {x.title} · {x.dates}
@@ -317,31 +375,57 @@ export default function PortfolioSections({
               <p>{x.detail}</p>
             </div>
           ))}
-          <h3>{t("Highlights", "実績", "Thành tích")}</h3>
-          {stats.map(([, num, label, note]) => (
-            <p key={label}>
-              {num} {label} · {note}
-            </p>
-          ))}
-          <h3>{nav.skills}</h3>
+          <h3>
+            {pt(
+              "Teamwork & quality",
+              "チーム支援・品質",
+              "Hướng dẫn và chất lượng",
+            )}
+          </h3>
+          <p>
+            {pt(
+              "I mentored three teammates until they could work independently in under a month. I verified fixes against business rules.",
+              "3名の自立を1か月未満で支援し、業務ルールに沿って改修内容を検証しました。",
+              "Tôi hướng dẫn 3 đồng nghiệp làm việc độc lập sau chưa đầy một tháng và kiểm tra bản sửa theo nghiệp vụ.",
+            )}
+          </p>
+          <h3>{printed.nav.skills}</h3>
           <p>
             PHP · Laravel · CakePHP · Vue.js · MySQL · AWS S3 · PHPUnit · Git
           </p>
           <h3>
-            {t("Education & languages", "学歴・語学力", "Học vấn và ngoại ngữ")}
+            {pt(
+              "Education & languages",
+              "学歴・語学力",
+              "Học vấn và ngoại ngữ",
+            )}
           </h3>
           <p>
             Ton Duc Thang University ·{" "}
-            {t("Software Engineering", "ソフトウェア工学", "Kỹ thuật phần mềm")}{" "}
+            {pt(
+              "Software Engineering",
+              "ソフトウェア工学",
+              "Kỹ thuật phần mềm",
+            )}{" "}
             · 2019–2023
           </p>
           <p>JLPT N4 · Cambridge English B1 PET</p>
+          <h3>{pt("Selected work", "制作物", "Dự án tiêu biểu")}</h3>
+          <p>
+            {pt(
+              "Laravel · 19 tests · 121 assertions",
+              "Laravel · 19件・121アサーション",
+              "Laravel · 19 ca · 121 phép kiểm tra",
+            )}{" "}
+            / k6 · 94/94
+          </p>
           <p>https://pqthai1912.github.io/porfolio/</p>
         </div>
       </dialog>
       {engineer
         ? [cases, experiments, evidence, experience]
-        : [experience, cases, experiments, evidence]}
+        : [experience, evidence, experiments, selected !== null ? cases : null]}
+      <Credentials t={t} />
       <footer id="contact">
         <div className="wrap">
           <h2>{t("Let’s talk", "お問い合わせ", "Liên hệ với tôi")}</h2>
@@ -369,6 +453,9 @@ export default function PortfolioSections({
             <a className="gold" href={cv} download>
               <FiDownload />
               {download}
+            </a>
+            <a href={"mailto:" + email}>
+              {t("Email me", "メール", "Gửi email")} ↗
             </a>
             <a href={github}>
               <FiGithub /> GitHub

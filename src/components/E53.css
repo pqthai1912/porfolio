@@ -1,0 +1,646 @@
+/* Keep the skyline visible to both edges. Only the text uses the page grid. */
+#home,
+#contact {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  color: #fff;
+}
+#home::before,
+#contact::before,
+:root[data-theme="light"] #home::before {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(
+      90deg,
+      #03101e8a 0%,
+      #031221bc 16%,
+      #041322a6 37%,
+      #02132424 70%
+    ),
+    var(--city) center 55% / cover no-repeat;
+}
+#contact::before {
+  background:
+    linear-gradient(90deg, #0211208a, #031322c2 25%, #02122266 70%),
+    var(--city) center 73% / cover no-repeat;
+}
+#home .intro,
+#contact .wrap {
+  text-shadow: 0 1px 5px #001222;
+}
+#home .intro .switch,
+#home .actions,
+#contact .gold {
+  text-shadow: none;
+}
+#home .outline {
+  background: #041220b8;
+}
+#home .portrait {
+  mask-image: linear-gradient(#000 76%, transparent 97%);
+}
+#home::after {
+  height: 10%;
+}
+#contact .wrap {
+  padding: 42px 0 20px;
+}
+#contact p {
+  margin-top: 30px;
+}
+#home .location {
+  max-width: 100%;
+  display: inline-flex;
+  margin-right: 16px;
+}
+#home .language-proof {
+  display: inline-flex;
+}
+#home h1,
+.technical h1 {
+  font-size: clamp(60px, 6.4vw, 92px);
+}
+main > section {
+  padding-block: 32px;
+}
+main > section > h2,
+.section-bar h2 {
+  font-size: clamp(26px, 2.6vw, 38px);
+}
+.brief .metrics button svg {
+  display: none;
+}
+.brief .metrics button b {
+  display: block;
+  line-height: 1.35;
+  font-size: clamp(22px, 2vw, 32px);
+  margin-bottom: 4px;
+}
+.brief .metrics button {
+  font-weight: 600;
+  padding-block: 8px;
+}
+.brief .metrics small {
+  font-weight: 400;
+}
+#experience .work {
+  display: block;
+  padding: 24px;
+}
+.work > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px 22px;
+  flex-wrap: wrap;
+}
+.work > div:first-child p {
+  margin: 0 0 0 auto;
+}
+.work > div + div {
+  border-left: none;
+  margin-top: 16px;
+  padding-left: 0;
+}
+.work details {
+  padding: 12px 0;
+}
+.work summary em {
+  line-height: 1.45;
+}
+.quality {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 26px;
+}
+.quality h3:nth-of-type(2) {
+  grid-area: 1/2;
+  margin: 0;
+}
+.quality p {
+  margin: 0;
+}
+.quality .proof {
+  grid-column: 1/-1;
+}
+#skills .skills-body {
+  align-items: start;
+}
+.spoken {
+  padding: 24px;
+}
+.spoken p {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.spoken b,
+.cards53 b,
+.accent {
+  color: var(--gold);
+}
+.spoken small,
+.cards53 span {
+  color: var(--soft);
+}
+#skills .evidence > button {
+  min-height: 44px;
+  padding-block: 9px;
+}
+#credentials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+#credentials > div {
+  margin: 0;
+}
+#credentials .cert {
+  padding: 12px 0;
+}
+.cards53,
+.benchGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+.cards53 button {
+  display: grid;
+  text-align: left;
+  gap: 9px;
+  padding: 22px;
+  align-content: start;
+}
+.cards53 button:hover,
+.cards53 button:focus-visible {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--panel), var(--blue) 6%);
+}
+.cards53 i,
+.cards53 small,
+.speaker {
+  font-style: normal;
+  color: var(--blue);
+  font-weight: 600;
+}
+.cards53 small {
+  font-size: 0.8rem;
+}
+.cards53 strong {
+  font-size: 1.27rem;
+}
+.miniLab button:first-child {
+  grid-row: span 3;
+  align-content: center;
+}
+.miniLab button:not(:first-child) {
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.miniLab button:not(:first-child) :is(small, span, b) {
+  display: none;
+}
+.miniLab button:not(:first-child) strong {
+  font-size: 1rem;
+}
+main .technical ~ #projects .case {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 14px;
+  padding: 18px;
+}
+main .technical ~ #projects .case-art {
+  width: clamp(66px, 6vw, 88px);
+  margin: 0;
+  flex-shrink: 0;
+}
+main .technical ~ #projects .case small {
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+main .technical ~ #projects .case strong {
+  font-size: 1.14rem;
+}
+.technical ~ #projects .arrow {
+  display: none;
+}
+.try {
+  margin-top: 6px;
+}
+.callout,
+.journal,
+.measure53,
+.reconcile,
+.transcript,
+.moreFields {
+  background: color-mix(in srgb, var(--blue) 5%, var(--bg));
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 14px;
+  margin: 16px 0;
+  min-width: 0;
+}
+.callout {
+  border-left: 4px solid var(--gold);
+}
+.callout p {
+  margin: 7px 0;
+}
+.measure53 table {
+  width: 100%;
+}
+.benchGrid {
+  align-items: center;
+  gap: 36px;
+}
+.track53 {
+  background: var(--line);
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.track53 span {
+  height: 100%;
+  min-width: 2px;
+  background: var(--blue);
+  display: block;
+}
+.benchGrid > div + div > div:first-of-type span {
+  background: var(--gold);
+}
+.measure53 .controls,
+.measure53 details {
+  margin: 16px 0 0;
+}
+.playground .measure53 pre,
+.demo code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.auditRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.auditRow:last-child {
+  border: 0;
+}
+.auditRow b {
+  flex: none;
+}
+.journal small,
+.reconcile span {
+  color: var(--soft);
+}
+.stock52 .compare button span {
+  line-height: 1.45;
+}
+.allLab {
+  margin-bottom: 14px;
+}
+.mobilePick {
+  display: none;
+}
+.lab .pinned {
+  display: inline-block;
+  margin: 16px 16px 0 0;
+}
+.lab .section-bar {
+  gap: 8px;
+}
+.lab .captions {
+  min-height: 88px;
+}
+.demo .testline summary {
+  margin: 8px 0;
+  color: var(--blue);
+  font-size: 0.92rem;
+}
+.demo .sampleCheck p {
+  margin: 6px 0;
+}
+.invoice53 .callout {
+  margin: 0;
+}
+.demo .invoice53 label {
+  display: block;
+  margin: 12px 0;
+}
+.demo .invoice53 input {
+  width: 100%;
+  margin-top: 5px;
+}
+.demo .invoice53 input[aria-invalid="true"] {
+  border-color: var(--red, #e87869);
+}
+.currentLine h3 {
+  font-size: 1.23rem;
+  margin: 8px 0;
+}
+.lab .demo .cues {
+  display: grid;
+  gap: 10px;
+}
+.lab .demo .cues button {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  white-space: normal;
+}
+.lab .demo .cues button[aria-pressed="true"] {
+  border: 2px solid var(--gold);
+}
+.transcript summary,
+.moreFields summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.lab .demo .switch.metricTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 2px;
+}
+.lab .demo .switch.metricTabs button {
+  font-size: 0.88rem;
+  padding: 6px 1px;
+  min-height: 44px;
+}
+.printDialog .switch button[aria-pressed="true"] {
+  color: #07182d;
+}
+@media (max-width: 1000px) {
+  .mobilePick {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+  }
+  .mobilePick button {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 24px;
+  }
+  .mobilePick .labPick {
+    padding: 8px;
+    font-size: 0.88rem;
+  }
+  main .technical ~ #projects .case {
+    padding: 12px;
+    gap: 8px;
+  }
+  main .technical ~ #projects .case-art {
+    width: 52px;
+  }
+}
+@media (max-width: 720px) {
+  #home::before,
+  :root[data-theme="light"] #home::before {
+    background:
+      linear-gradient(90deg, #04142490, #031322ac 30%, #02142510 78%),
+      linear-gradient(0deg, #041221b0, transparent 57%),
+      var(--city) 60% center/cover;
+  }
+  #contact::before {
+    background:
+      linear-gradient(90deg, #021120a6, #0313229c 70%, #0212226b),
+      var(--city) 53% center/cover;
+  }
+  #home h1 {
+    font-size: clamp(29px, 8.2vw, 54px);
+  }
+  #home .portrait {
+    width: 66%;
+    height: auto;
+    top: 19%;
+    right: -9%;
+    max-height: 82%;
+    object-fit: contain;
+  }
+  #home .intro p {
+    max-width: 54%;
+    margin-bottom: 20px;
+  }
+  #home .intro .actions {
+    order: 1;
+  }
+  #home .location {
+    order: 2;
+    font-size: 0.79rem;
+    margin-top: 7px;
+    max-width: 100%;
+  }
+  #home .intro {
+    padding-bottom: 32px;
+  }
+  #home .intro h2 {
+    max-width: 56%;
+    text-wrap: balance;
+  }
+  :lang(ja) .intro h2 {
+    line-break: strict;
+    word-break: normal;
+  }
+  main > section {
+    padding-block: 24px;
+  }
+  #experience .work,
+  .spoken {
+    padding: 16px;
+  }
+  .work > div:first-child p {
+    margin-left: 0;
+  }
+  .quality,
+  .cards53,
+  #credentials,
+  .benchGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .quality h3:nth-of-type(2) {
+    grid-area: auto;
+    margin-top: 10px;
+  }
+  .cards53 button {
+    padding: 16px;
+    gap: 6px;
+  }
+  .miniLab button:not(:first-child) i {
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  #skills .skills-body {
+    gap: 16px;
+  }
+  main .technical ~ #projects .case-art {
+    width: 64px;
+  }
+  main .technical ~ #projects .case {
+    gap: 14px;
+  }
+  .labGrid .lab,
+  .playground {
+    padding: 14px;
+  }
+  .labGrid .lab .demo {
+    border: 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--line);
+    background: transparent;
+    border-radius: 0;
+  }
+  .invoice53 .paper {
+    display: none;
+  }
+  .demo .invoice53,
+  .benchGrid {
+    gap: 10px;
+  }
+  .lab .demo .switch.metricTabs button {
+    font-size: clamp(11px, 3.35vw, 15px);
+  }
+  .callout,
+  .journal,
+  .measure53,
+  .reconcile,
+  .transcript,
+  .moreFields {
+    padding: 13px;
+  }
+  .measure53 td,
+  .measure53 th {
+    font-size: 0.78rem;
+    padding: 7px 3px;
+  }
+  #contact .wrap {
+    padding: 32px 0 16px;
+  }
+  #contact p {
+    margin-top: 20px;
+  }
+  .demo .captions {
+    min-height: 105px;
+  }
+}
+@media print {
+  #contact {
+    display: none !important;
+  }
+  .printProfile h3 {
+    margin: 10px 0 3px;
+  }
+  .printProfile p {
+    font-size: 10pt;
+  }
+}
+
+#home .language-proof {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brief {
+  padding-top: 24px;
+}
+@media (min-width: 721px) {
+  #home,
+  #contact {
+    background:
+      linear-gradient(90deg, #02122142, #021221da 22%),
+      var(--city) -73vw center/100vw auto no-repeat,
+      #031322;
+  }
+  #home::before,
+  #contact::before {
+    mask-image: linear-gradient(90deg, transparent, #000 26%);
+  }
+}
+
+@media (max-width: 720px) {
+  .brief .metrics {
+    padding: 0 14px;
+    gap: 0;
+    margin-top: 8px;
+  }
+  .brief .metrics button {
+    padding: 10px 0;
+    min-height: 0;
+    gap: 0;
+  }
+  .brief .metrics button + button {
+    border-top: 1px solid var(--line);
+  }
+  .brief .metrics button b {
+    font-size: 20px;
+    margin: 0;
+  }
+  .brief .metrics small {
+    margin: 0;
+  }
+  #experience,
+  #skills,
+  #lab.selectedLab,
+  #credentials {
+    padding-block: 14px;
+  }
+  #experience .quality {
+    margin-block: 14px 0;
+    gap: 6px;
+  }
+  .quality .proof {
+    margin: 0;
+    gap: 4px 10px;
+  }
+  #experience .work,
+  #skills .skills-body,
+  .cards53 {
+    margin-top: 10px;
+  }
+  #skills .skills-body {
+    gap: 12px;
+  }
+  #skills .evidence {
+    margin-top: 9px;
+  }
+  #skills .spoken {
+    padding: 12px;
+  }
+  #skills .spoken p {
+    margin: 8px 0 0;
+    padding-top: 8px;
+  }
+  .cards53 button {
+    padding: 12px;
+    gap: 4px;
+  }
+  .cards53 button i {
+    font-size: 0.87rem;
+  }
+  .cards53 {
+    gap: 8px;
+  }
+  #credentials .cert {
+    padding: 8px 0;
+  }
+  #contact .wrap {
+    padding-block: 26px 14px;
+  }
+  #contact p {
+    margin-top: 18px;
+  }
+}
