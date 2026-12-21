@@ -586,9 +586,7 @@ dl div {
   padding: 21px 0;
   border-bottom: 1px solid var(--line);
 }
-.cert:last-child {
-  border: 0;
-}
+
 footer:before {
   background-position:
     center,

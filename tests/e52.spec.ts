@@ -136,7 +136,7 @@ for (const lang of ["en", "ja", "vi"]) {
     // hit Retry instead of Pause when the worker is under load.
     await page.clock.install({ time: new Date("2026-12-16T05:00:00Z") });
     await page.clock.pauseAt(new Date("2026-12-16T05:01:00Z"));
-    for (const id of ["sql", "queue", "locking"]) {
+    for (const id of ["sql", "queue", "locking", "csv", "api"]) {
       const label = lang + id;
       await page.goto(
         url +
@@ -153,7 +153,7 @@ for (const lang of ["en", "ja", "vi"]) {
       await page.locator(".playback button").nth(3).click();
       const primary = page.locator(".playback .gold");
       const progress = page.locator("#simulation progress");
-      const tick = id === "queue" ? 64 : 276;
+      const tick = id === "queue" || id==="csv" ? 64 : 276;
       await primary.click();
       await page.clock.runFor(tick);
       await expect(primary).toHaveText(

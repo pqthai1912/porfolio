@@ -1,6 +1,16 @@
+import { useRef, useState } from "react";
 import { FaGraduationCap } from "react-icons/fa";
 import type { Translate } from "./profile";
 export function Credentials({ t }: { t: Translate }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [choice, set] = useState(0);
+  const courses = [
+    ["Web Applications for Everybody Specialization", "University of Michigan"],
+    [
+      "HTML, CSS, and JavaScript for Web Developers",
+      "Johns Hopkins University",
+    ],
+  ];
   return (
     <section className="education" id="credentials">
       <div>
@@ -29,22 +39,36 @@ export function Credentials({ t }: { t: Translate }) {
       </div>
       <div>
         <h2>{t("Certifications", "資格", "Chứng chỉ")}</h2>
-        {[
-          [
-            "Web Applications for Everybody Specialization",
-            "University of Michigan",
-          ],
-          [
-            "HTML, CSS, and JavaScript for Web Developers",
-            "Johns Hopkins University",
-          ],
-          ["PET B1 · 142", "Cambridge Assessment English"],
-        ].map(([name, school]) => (
-          <div className="cert" key={name}>
+        {courses.map(([name, school], i) => (
+          <button
+            className="cert"
+            key={name}
+            onClick={() => {
+              set(i);
+              ref.current?.showModal();
+            }}
+          >
             <b>{name}</b>
-            <small>{school}</small>
-          </div>
+            <small>{school} ↗</small>
+          </button>
         ))}
+        <dialog className="certificate54" ref={ref} aria-labelledby="course54">
+          <form method="dialog">
+            <button className="link">{t("Close", "閉じる", "Đóng")} ×</button>
+          </form>
+          <h3 id="course54">{courses[choice][0]}</h3>
+          <p>{courses[choice][1]}</p>
+          <a
+            className="gold"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={
+              import.meta.env.BASE_URL + "Certificate_" + (choice + 1) + ".pdf"
+            }
+          >
+            {t("Open certificate", "証明書を開く", "Xem chứng chỉ")} PDF ↗
+          </a>
+        </dialog>
       </div>
     </section>
   );

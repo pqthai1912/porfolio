@@ -12,6 +12,8 @@ import {
 } from "./simulation";
 
 import { Measurement } from "./Measurement";
+import { ImportDemo, ApiDemo, Latest } from "./DataCases";
+import { extraCases, stepsFor, tradeoffs } from "./dataModels";
 const sqlRows = compareDay();
 function SQL({ t, step }: { t: Translate; step: number }) {
   const yes = t("Included", "対象", "Giữ"),
@@ -61,7 +63,11 @@ function SQL({ t, step }: { t: Translate; step: number }) {
         </table>
         <output>
           {step < 6 ? (
-            step + " / 6"
+            (step
+              ? ""
+              : t("Not evaluated yet · ", "未評価 · ", "Chưa kiểm tra · ")) +
+            step +
+            " / 6"
           ) : (
             <>
               {sqlRows.every((r) => r.match) ? "✓ PASS" : "FAIL"} · IDs{" "}
@@ -607,6 +613,9 @@ function simulationLink(
         .filter(
           ([k]) =>
             k === "speed" ||
+            (index === 0 && ["query", "sample"].includes(k)) ||
+            (index === 3 && ["rows", "policy", "error"].includes(k)) ||
+            (index === 4 && k === "outcome") ||
             (index === 1
               ? ["pages", "fault", "recovery"].includes(k)
               : index === 2 &&
@@ -624,7 +633,7 @@ function Simulation({
   t,
 }: {
   index: number;
-  item: Project;
+  item: ReturnType<typeof extraCases>[number];
   t: Translate;
 }) {
   const q = new URLSearchParams(location.search);
@@ -634,7 +643,8 @@ function Simulation({
   const invalid = Object.keys(drafts).length > 0;
   const frames = queueFrames(c),
     r = transact(c, c.strategy);
-  const max = [6, frames.length - 1, r.conflict ? 5 : 3][index];
+  const max =
+    stepsFor(index, c) ?? [6, frames.length - 1, r.conflict ? 5 : 3][index];
   const [step, move] = useState(() =>
     initial.get("step") === "conflict" && index === 2 && r.conflict
       ? 3
@@ -663,7 +673,7 @@ function Simulation({
     if (!playing || end || blocked || invalid) return;
     const id = setTimeout(
       () => move((s) => s + 1),
-      (index === 1 ? 125 : 550) / c.speed,
+      (index === 1 || index === 3 ? 125 : 550) / c.speed,
     );
     return () => clearTimeout(id);
   }, [step, playing, end, blocked, invalid, index, c.speed]);
@@ -777,18 +787,43 @@ function Simulation({
           {shared}
         </button>
       </div>
-      <details>
+      <details className="caseContext54" open={window.innerWidth > 720}>
         <summary>
-          {item.title} · {item.stack}
+          {t("Decision & trade-off", "判断と注意点", "Quyết định và đánh đổi")}
         </summary>
-        <p>{item.detail}</p>
-        {item.contributions?.map(({ label, text }) => (
-          <p className="workContribution" key={label}>
-            <strong>{label}</strong>
-            {text}
-          </p>
-        ))}
+        <p className="decision54">{item.summary}</p>
+        <p className="trade54">
+          <b>{t("Trade-off", "設計上の注意", "Đánh đổi")}</b> ·{" "}
+          {tradeoffs(t)[index]}
+        </p>
+        <details>
+          <summary>
+            {item.title} · {item.stack}
+          </summary>
+          <p>{item.detail}</p>
+          {item.contributions?.map(({ label, text }) => (
+            <p className="workContribution" key={label}>
+              <strong>{label}</strong>
+              {text}
+            </p>
+          ))}
+        </details>
       </details>
+      {index === 0 && (
+        <div className="switch">
+          {["latest", "date"].map((query, i) => (
+            <button
+              key={query}
+              aria-pressed={c.query === query}
+              onClick={() => update({ query })}
+            >
+              {i
+                ? t("Date filter", "日付条件", "Lọc ngày")
+                : t("Latest record", "最新レコード", "Bản ghi mới nhất")}
+            </button>
+          ))}
+        </div>
+      )}
       {conflict && !invalid && (
         <div className="callout" role="status">
           <b className="accent">
@@ -886,11 +921,15 @@ function Simulation({
           {t("Sample code", "コード例", "Mã mẫu")} {code ? "−" : "+"}
         </button>
       </div>
-      {index !== 1 && (
+      {index !== 1 && index !== 3 && (
         <progress aria-label={item.name} value={step} max={max} />
       )}
       {index === 0 ? (
-        <SQL step={step} t={t} />
+        c.query === "latest" ? (
+          <Latest {...props} />
+        ) : (
+          <SQL step={step} t={t} />
+        )
       ) : index === 1 ? (
         <Queue
           {...props}
@@ -898,6 +937,17 @@ function Simulation({
           duplicateAt={duplicateAt}
           send={() => send(step)}
         />
+      ) : index === 3 ? (
+        <ImportDemo
+          {...props}
+          fix={() => {
+            set({ ...c, error: "none" });
+            move(c.policy === "batch" ? step - 1 : 0);
+            setPlayback("playing");
+          }}
+        />
+      ) : index === 4 ? (
+        <ApiDemo key={step} {...props} />
       ) : (
         <Stock
           {...props}
@@ -913,24 +963,36 @@ function Simulation({
           <pre>
             {
               [
-                "-- Exclude next midnight\nSELECT id FROM events WHERE created_at >= '2025-12-01' AND created_at < '2025-12-02';",
+                c.query === "latest"
+                  ? "-- Resolve timestamp ties by ID\nROW_NUMBER() OVER (PARTITION BY building ORDER BY ts DESC,id DESC)"
+                  : "-- Exclude next midnight\nSELECT id FROM events WHERE created_at >= '2025-12-01' AND created_at < '2025-12-02';",
                 "// Publish only after durable storage\n$exports->storeOnce($jobId, $pdf);\n$notifications->sendOnce($jobId);",
                 c.strategy === "none"
                   ? "-- A stale value may overwrite a sale\nSELECT qty FROM stock WHERE id = :id;\nUPDATE stock SET qty = :next WHERE id = :id;"
                   : c.strategy === "pessimistic"
                     ? "-- Hold the row until commit\nSTART TRANSACTION;\nSELECT qty FROM stock WHERE id = :id FOR UPDATE;\nUPDATE stock SET qty = qty - :n WHERE id = :id AND qty >= :minimum;\nCOMMIT;"
                     : "-- Retry after a version mismatch\nUPDATE stock SET qty = qty - :amount, version = version + 1\nWHERE id = :id AND version = :expected AND qty >= :minimum;",
+                c.policy === "all"
+                  ? "// Roll back every chunk on failure\nDB::transaction(function () use ($chunks) {\n  foreach ($chunks as $rows) validateAndSave($rows);\n});"
+                  : "// Commit independent batches\nforeach ($chunks as $rows) DB::transaction(fn() => validateAndSave($rows));",
+                "// Four total attempts including the first request\n$response = Http::retry(4, 250)->get($url);\nstoreOnce(validatePayload($response->json()));",
               ][index]
             }
           </pre>
           <p>
             {
               [
-                t(
-                  "The range can use a date index. Check the actual plan.",
-                  "範囲検索のインデックス利用は実行計画で確認します。",
-                  "Xem kế hoạch thực thi để biết cách dùng chỉ mục.",
-                ),
+                c.query === "latest"
+                  ? t(
+                      "Keep rank 1 per building.",
+                      "各建物の1位を取得。",
+                      "Giữ dòng hạng 1 mỗi tòa nhà.",
+                    )
+                  : t(
+                      "The range can use a date index. Check the actual plan.",
+                      "範囲検索のインデックス利用は実行計画で確認します。",
+                      "Xem kế hoạch thực thi để biết cách dùng chỉ mục.",
+                    ),
                 t(
                   "Pseudocode. Use a stable job key for each side effect.",
                   "疑似コード。保存と通知に同じジョブIDを使います。",
@@ -953,6 +1015,16 @@ function Simulation({
                         "注文数を両方に指定し、更新0件なら版と在庫を再確認。",
                         "Dùng cùng lượng đặt cho hai tham số. Nếu không có dòng cập nhật, đọc lại phiên bản và tồn.",
                       ),
+                t(
+                  "Illustration · throw on validation failure.",
+                  "例・検証失敗時に例外を投げます。",
+                  "Minh họa · ném ngoại lệ khi dữ liệu sai.",
+                ),
+                t(
+                  "Illustration · retry transient errors only in production.",
+                  "例・本番では一時的なエラーのみ再試行。",
+                  "Minh họa · chỉ thử lại lỗi tạm thời trên production.",
+                ),
               ][index]
             }
           </p>
@@ -985,7 +1057,7 @@ export function CaseStudies({
         )}
       </div>
       <div className="cases">
-        {projects.map((item, i) => (
+        {extraCases(projects, t).map((item, i) => (
           <button
             key={i}
             className="panel case"
@@ -994,7 +1066,7 @@ export function CaseStudies({
             onClick={() => select(i)}
           >
             <FiArrowRight className="arrow" />
-            <span className={"case-art art-" + i} />
+            <span className="caseNo">0{i + 1}</span>
             <span>
               <strong>{item.name}</strong>
               <small>{item.result}</small>
@@ -1006,7 +1078,12 @@ export function CaseStudies({
         ))}
       </div>
       {index !== null && (
-        <Simulation key={index} index={index} item={projects[index]} t={t} />
+        <Simulation
+          key={index}
+          index={index}
+          item={extraCases(projects, t)[index]}
+          t={t}
+        />
       )}
     </section>
   );

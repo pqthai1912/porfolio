@@ -1,0 +1,446 @@
+/* Shared controls */
+:root {
+  --pad54: clamp(14px, 1.7vw, 24px);
+  --raised54: color-mix(in srgb, var(--panel), var(--blue) 5%);
+}
+main
+  :is(
+    button.link,
+    a.link,
+    select,
+    .quick54 a,
+    .workflow54 button,
+    .data54 button,
+    summary,
+    .mobilePick button,
+    .audience button
+  ),
+footer button {
+  min-height: 44px;
+}
+main :is(button.link, a.link, .quick54 a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+main :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+main summary {
+  cursor: pointer;
+}
+#lab {
+  scroll-margin-top: 10px;
+}
+main
+  :is(
+    .labCard54,
+    .workflow54,
+    .data54,
+    .contributions54,
+    .trade54,
+    .decision54
+  ) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+main .workflow54 pre,
+main .data54 pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 0.86rem;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--blue);
+}
+/* Achievements */
+main .brief .metrics.panel {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  border: none;
+  background: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+main .brief .metrics button:nth-child(n) {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  padding: var(--pad54);
+  text-align: left;
+  align-items: start;
+  flex-direction: column;
+  justify-content: start;
+  grid-column: auto;
+  gap: 12px;
+  min-width: 0;
+}
+main .brief .metrics button:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+main .brief .metrics button svg {
+  display: block;
+  width: 25px;
+  height: 25px;
+}
+main .brief .metrics button span {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  flex: 1;
+  gap: 5px;
+}
+main .brief .metrics button b {
+  font-size: clamp(20px, 1.8vw, 29px);
+  color: var(--gold);
+}
+main .metrics em {
+  font-style: normal;
+  color: var(--blue);
+  margin-top: auto;
+  padding-top: 10px;
+}
+.contributions54,
+.flowBody {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0;
+}
+.contributions54 p {
+  margin: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--raised54);
+}
+.contributions54 strong {
+  display: block;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+#experience .work .link {
+  margin-right: 18px;
+}
+#experience .quality54 {
+  display: block;
+}
+.quality54 .practices54 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.practices54 > div {
+  border: 1px solid var(--line);
+  padding: var(--pad54);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.quality54 .practices54 b {
+  color: var(--gold);
+}
+#experience .quality54 #mentoring {
+  margin-top: 14px;
+}
+#experience .quality54 .testPractice {
+  margin-top: 14px;
+}
+#skills .spoken small {
+  display: block;
+}
+#credentials > div {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 16px;
+  padding: var(--pad54);
+}
+#credentials .degree,
+#credentials button.cert {
+  border: 0;
+  background: none;
+  margin: 0;
+  padding: 14px 0 0;
+  border-radius: 0;
+  width: 100%;
+  text-align: left;
+}
+#credentials button.cert {
+  display: grid;
+  gap: 4px;
+}
+#credentials button.cert + button.cert {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+#credentials button.cert:hover b {
+  color: var(--gold);
+}
+.certificate54 {
+  width: min(92vw, 540px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--text);
+  padding: 24px;
+}
+.certificate54 form {
+  text-align: right;
+}
+.certificate54::backdrop {
+  background: #00101dcc;
+}
+.printHint {
+  display: block;
+  padding: 10px 0;
+}
+.skillHint {
+  background: var(--raised54);
+  padding: 18px;
+  margin-top: 22px;
+  border-radius: 14px;
+  color: var(--soft);
+}
+#practice {
+  scroll-margin-top: 20px;
+}
+@media (max-width: 720px) {
+  .skillHint {
+    display: none;
+  }
+  main .caseContext54 {
+    margin: 4px 0;
+  }
+  main .playground .playback {
+    margin-top: 4px;
+  }
+}
+.data54 a.link {
+  margin-right: 18px;
+}
+.dateDetail54 > summary {
+  color: var(--blue);
+  padding: 10px 0;
+}
+@media (max-width: 720px) {
+  .labCard54 .quick54 {
+    justify-content: space-between;
+  }
+  main .miniLab .labCard54 > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+  }
+  main .miniLab .labCard54 > button :is(small, b, span) {
+    display: none;
+  }
+  main .miniLab .labCard54 > button strong {
+    font-size: 1rem;
+  }
+  main .miniLab .labCard54 > button i {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+  }
+}
+/* Case selector and workflows */
+main #projects .cases {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+main #projects .cases button.case {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 5px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+main #projects .cases .case strong {
+  display: block;
+  font-size: 1.06rem;
+  line-height: 1.4;
+}
+main #projects .cases .case small {
+  font-size: 0.88rem;
+  color: var(--soft);
+  display: block;
+}
+main #projects .cases .try {
+  display: none;
+}
+.caseNo {
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  font-size: 0.83rem;
+  font-weight: bold;
+}
+.decision54 {
+  font-size: 1.08rem;
+}
+.trade54 {
+  border-left: 3px solid var(--gold);
+  padding: 10px 15px;
+  background: var(--raised54);
+  font-size: 0.93rem;
+}
+.data54 {
+  margin: 20px 0;
+}
+.data54 :is(select, button),
+.workflow54 button:not(.link) {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 12px;
+  max-width: 100%;
+}
+.data54 button[aria-pressed="true"],
+.workflow54 button[aria-pressed="true"] {
+  color: #081723;
+  background: #ffcd70;
+}
+.line54 {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+.data54 output {
+  display: block;
+  color: var(--gold);
+  font-weight: bold;
+  font-size: 1.12rem;
+  margin: 12px 0;
+}
+.data54 .split > div,
+.flowBody > div:last-child {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised54);
+  padding: var(--pad54);
+  min-width: 0;
+}
+.workflow54 {
+  margin: 20px 0;
+}
+.flowBody > div:first-child {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.flowBody button {
+  text-align: left;
+}
+.workflow54 .link {
+  display: flex;
+  margin-top: 10px;
+}
+.labCard54 {
+  display: flex;
+  flex-direction: column;
+}
+.labCard54 > button {
+  border-radius: 16px;
+  width: 100%;
+  flex: 1;
+}
+.quick54 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  border-top: 1px solid var(--line);
+  padding: 4px var(--pad54);
+  font-size: 0.86rem;
+  color: var(--blue);
+}
+@media (max-width: 1050px) {
+  main .brief .metrics.panel {
+    grid-template-columns: 1fr 1fr;
+  }
+  main #projects .cases {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  main .brief .metrics.panel,
+  .contributions54,
+  .flowBody,
+  .quality54 .practices54 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  main .brief .metrics button:nth-child(n) {
+    padding: 12px 14px;
+    display: block;
+  }
+  main .brief .metrics button:nth-child(n) span {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 8px;
+  }
+  main .brief .metrics button svg,
+  main .brief .metrics button small {
+    display: none;
+  }
+  main .brief .metrics em {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+    padding: 0;
+    font-size: 0.84rem;
+  }
+  main #projects .cases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  main #projects .cases .case:last-child {
+    grid-column: span 2;
+  }
+  main #projects .cases button.case {
+    padding: 10px;
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+  }
+  main #projects .cases .case strong {
+    font-size: 0.95rem;
+  }
+  main #projects .cases .case small,
+  main #projects .cases .case .arrow {
+    display: none;
+  }
+  .quick54 {
+    gap: 0 10px;
+    font-size: 0.82rem;
+  }
+  .flowBody > div:first-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flowBody > div:first-child button {
+    font-size: 0.87rem;
+    padding: 6px;
+  }
+  .practices54 > div {
+    padding: 8px 12px;
+  }
+  .quality54 .practices54 p {
+    display: inline;
+    margin-left: 6px;
+  }
+  :lang(ja) .cases strong {
+    line-break: strict;
+    word-break: normal;
+  }
+}
+@media print {
+  .printHint {
+    display: none !important;
+  }
+}

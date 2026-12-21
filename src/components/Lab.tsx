@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Workflow } from "./Workflows";
 import { labIds, profile, type Translate } from "./profile";
 import {
   FiPlay,
@@ -1016,7 +1017,7 @@ function Project({ i, t }: Section) {
       tab: tabs[n],
     }).toString();
     if (tab === n && option("project") === labIds[i])
-      for (const k of ["metric", "run", "video", "cue", "track"]) {
+      for (const k of ["metric", "run", "video", "cue", "track", "practice"]) {
         const val = option(k);
         if (val) u.searchParams.set(k, val);
       }
@@ -1098,6 +1099,7 @@ function Project({ i, t }: Section) {
         ) : tab === 2 ? (
           <>
             <strong>{checks[i]}</strong>
+            {i === 0 && <Workflow t={t} testing />}
             <p>{item.detail}</p>
             {i === 1 && (
               <>
@@ -1210,20 +1212,42 @@ export function Lab({
         </div>
         <div className={engineer ? "cards53 miniLab" : "cards53"}>
           {labs.map((x, n) => (
-            <button
-              className="panel"
-              key={n}
-              id={"card-" + n}
-              onClick={() => choose(n)}
-            >
-              <small>
-                0{n + 1} / {x.stack}
-              </small>
-              <strong>{x.title}</strong>
-              <span>{x.summary}</span>
-              <b>{results[n]}</b>
-              <i>{t("View demo", "デモを見る", "Xem demo")} →</i>
-            </button>
+            <div className="panel labCard54" key={n}>
+              <button id={"card-" + n} onClick={() => choose(n)}>
+                <small>
+                  0{n + 1} / {x.stack}
+                </small>
+                <strong>{x.title}</strong>
+                <span>{x.summary}</span>
+                <b>{results[n]}</b>
+                <i>{t("View demo", "デモを見る", "Xem demo")} →</i>
+              </button>
+              <div className="quick54">
+                <a href={x.url}>{t("Source", "ソース", "Mã nguồn")} ↗</a>
+                {tabs.slice(1).map((tab, index) => (
+                  <a
+                    key={tab}
+                    href={
+                      "?view=engineer&lang=" +
+                      t("en", "ja", "vi") +
+                      "&project=" +
+                      labIds[n] +
+                      "&tab=" +
+                      tab +
+                      "#lab"
+                    }
+                  >
+                    {
+                      [
+                        t("Architecture", "構成", "Kiến trúc"),
+                        t("Tests", "テスト", "Kiểm thử"),
+                        t("Video", "動画", "Video"),
+                      ][index]
+                    }
+                  </a>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </section>
@@ -1232,7 +1256,7 @@ export function Lab({
     <section id="lab">
       <h2>{t("Project Lab", "個人開発", "Dự án cá nhân")}</h2>
       <button className="link allLab" onClick={() => choose(-1)}>
-        ← {t("All projects", "一覧", "Tất cả dự án")}
+        ← {t("All projects", "一覧", "Tất cả dự án")} · 0{i + 1}/04
       </button>
       <div className="labGrid">
         <div className="labMenu">

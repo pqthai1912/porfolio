@@ -21,7 +21,7 @@ test("view preference, URL overrides, case links and keyboard", async ({
   await expect(panel.locator(".gold")).toContainText("Resume");
   await panel.locator(".gold").click();
   await expect(panel).toContainText("PDF ready");
-  await page.locator(".case").last().click();
+  await page.locator(".case").nth(2).click();
   await expect(panel).toHaveCount(1);
   await panel.locator(".gold").click();
   await expect(panel).toContainText("Retry required");
@@ -164,17 +164,20 @@ test("E5.1 links, reload, history and drawer focus", async ({ page }) => {
   await expect
     .poll(() =>
       page
-        .locator("#lab-0")
+        .locator("#lab")
         .evaluate((x) => Math.abs(x.getBoundingClientRect().top)),
     )
     .toBeLessThan(105);
+  await expect(page.locator(".allLab")).toBeInViewport();
+  await expect(page.locator("#lab-0 h3").first()).toBeInViewport();
+  if (page.viewportSize()!.width <= 1000) await expect(page.locator(".mobilePick")).toBeInViewport();
   await page.goBack();
   await expect(page.locator(".queue")).toBeInViewport();
   await page.goForward();
   await expect(page.locator("#lab")).toBeInViewport();
   await page.goto(url + "?view=recruiter&project=invoice#lab");
   await expect(page.locator("#lab-2 [name=field1]")).toBeVisible();
-  await expect(page.locator(".metrics button")).toHaveCount(3);
+  await expect(page.locator(".metrics button")).toHaveCount(4);
   await page.locator(".metrics button").nth(0).click();
   await expect(page.locator("#simulation")).toBeInViewport();
   await expect(page.locator("#simulation table").first()).toBeVisible();
@@ -188,7 +191,7 @@ test("retry export and recheck stock", async ({ page }) => {
   await run.filter({ hasText: "Retry job" }).click();
   await run.filter({ hasText: "Retry job" }).click();
   await expect(page.locator(".queue")).toContainText("60 / 60");
-  await page.locator(".case").last().click();
+  await page.locator(".case").nth(2).click();
   await run.click();
   await run.filter({hasText:"Retry B"}).click();
   await expect(page.locator(".stock52")).toContainText("Retry complete");

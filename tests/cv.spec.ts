@@ -7,11 +7,11 @@ test("professional experience and one-page profile reflect the developer CV", as
     ["vi", "50.000–70.000", "tối đa 3 lần", "thủ công"],
   ]) {
     await page.goto("/porfolio/?view=recruiter&lang=" + lang);
-    const jobs = page.locator(".work details");
-    await jobs.first().locator("summary").click();
+    const jobs = page.locator(".work details[name=jobs]");
+    await jobs.first().locator(":scope > summary").click();
     await expect(jobs.first()).toContainText(rows);
     await expect(jobs.first().locator(".workContribution")).toHaveCount(3);
-    await jobs.nth(1).locator("summary").click();
+    await jobs.nth(1).locator(":scope > summary").click();
     await expect(jobs.nth(1)).toContainText(retries);
     await expect(jobs.nth(1)).toContainText("ROW_NUMBER()");
     await page.locator(".testPractice summary").click();

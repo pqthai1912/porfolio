@@ -1,5 +1,5 @@
 export const labIds = ["training", "k6", "invoice", "interpreter"];
-export const caseIds = ["sql", "queue", "locking"];
+export const caseIds = ["sql", "queue", "locking", "csv", "api"];
 export const languages = ["en", "ja", "vi"] as const;
 export type Language = (typeof languages)[number];
 export function language(value: string | null): Language | undefined {

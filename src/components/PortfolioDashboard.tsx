@@ -29,6 +29,7 @@ import "./PortfolioDashboard.css";
 import "./E5.css";
 import "./E52.css";
 import "./E53.css";
+import "./E54.css";
 
 const params = new URLSearchParams(location.search);
 const portrait = "a";
@@ -50,7 +51,11 @@ export default function PortfolioDashboard() {
   );
   const [selected, setSelected] = useState<number | null>(() => {
     const i = caseIds.indexOf(params.get("case") ?? "");
-    return i >= 0 ? i : engineer ? 0 : null;
+    return i >= 0
+      ? i
+      : engineer && !params.has("project") && location.hash !== "#lab"
+        ? 0
+        : null;
   });
   const [routeKey, setRouteKey] = useState(0);
   const [lab, setLab] = useState<number | null>(() => {
@@ -93,7 +98,9 @@ export default function PortfolioDashboard() {
           window.addEventListener("load", () => resolve(), { once: true }),
         );
       }
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve()),
+      );
       if (cancelled) return;
       destination.current = "";
       if (target === "home" && !history.state?.fromCard) {
@@ -102,9 +109,13 @@ export default function PortfolioDashboard() {
       }
       const el = document.getElementById(target);
       if (el) {
+        if (el instanceof HTMLDetailsElement) el.open = true;
         el.tabIndex = -1;
         el.focus({ preventScroll: true });
-        el.scrollIntoView({ behavior: "instant", block: "start" });
+        (el.closest("#lab") ?? el).scrollIntoView({
+          behavior: "instant",
+          block: "start",
+        });
       }
       if (history.state?.fromCard && !location.hash.startsWith("#simulation")) {
         window.scrollTo({ top: history.state.scroll, behavior: "instant" });
@@ -134,7 +145,13 @@ export default function PortfolioDashboard() {
           language(localStorage.getItem("language")) ??
           "en",
       );
-      setSelected(code >= 0 ? code : technical ? 0 : null);
+      setSelected(
+        code >= 0
+          ? code
+          : technical && project < 0 && location.hash !== "#lab"
+            ? 0
+            : null,
+      );
       setLab(project >= 0 ? project : null);
       destination.current = initialTarget(q);
     };
@@ -172,8 +189,8 @@ export default function PortfolioDashboard() {
         history.replaceState({ fromCard: previous, scroll: scrollY }, "");
       url.searchParams.set("view", "engineer");
       setEngineer(true);
-      setSelected(0);
     }
+    if (id === "lab") setSelected(null);
     if (id === "lab" && engineer && project === undefined && lab === null)
       project = 0;
     if (id === "lab" && lab !== null && project === undefined) project = lab;
@@ -193,9 +210,10 @@ export default function PortfolioDashboard() {
     requestAnimationFrame(() => {
       const el = document.getElementById(opening ? "lab-" + project : id);
       if (el) {
+        if (el instanceof HTMLDetailsElement) el.open = true;
         el.tabIndex = -1;
         el.focus({ preventScroll: true });
-        el.scrollIntoView();
+        (el.closest("#lab") ?? el).scrollIntoView();
       }
     });
   }
@@ -263,9 +281,9 @@ export default function PortfolioDashboard() {
     "Phan Quang Thai · " + role,
   ]);
   const intro = t(
-    "3+ years building enterprise web apps with Laravel, CakePHP and Vue.js.",
-    "PHPを中心とした業務システム開発を3年以上経験。Laravel、CakePHP、Vue.jsを使用。",
-    "Hơn 3 năm phát triển ứng dụng doanh nghiệp với Laravel, CakePHP và Vue.js.",
+    "3+ years building enterprise apps with Laravel, CakePHP and Vue.js. I focus on backend reliability and quality.",
+    "PHPを中心とした業務システム開発を3年以上経験。Laravel・CakePHP・Vue.jsを使用し、信頼性と品質を重視。",
+    "Hơn 3 năm xây dựng ứng dụng doanh nghiệp với Laravel, CakePHP và Vue.js, chú trọng độ tin cậy và chất lượng.",
   );
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -360,6 +378,7 @@ export default function PortfolioDashboard() {
       destination.current = "simulation";
       setRouteKey((k) => k + 1);
     }
+    setLab(null);
     setSelected(i);
     requestAnimationFrame(() => {
       const target = document.getElementById("simulation");
@@ -376,7 +395,8 @@ export default function PortfolioDashboard() {
     }
     const answers: Record<string, string> = {
       whoami: "Phan Quang Thai · " + role,
-      skills: "PHP · Laravel · CakePHP · MySQL · PostgreSQL · REST APIs · PHPUnit · Vue.js · AWS · Docker",
+      skills:
+        "PHP · Laravel · CakePHP · MySQL · PostgreSQL · REST APIs · PHPUnit · Vue.js · AWS · Docker",
       experience: "Briswell Viet Nam · 02/2023 – 10/2026",
       projects: projects.map((p) => p.title).join("\n"),
       lab: labs.map((l) => l.title).join("\n"),
@@ -567,6 +587,19 @@ export default function PortfolioDashboard() {
                   <button
                     key={i}
                     aria-pressed={engineer === !!i}
+                    title={
+                      i
+                        ? t(
+                            "Interactive cases, demos & source code",
+                            "技術事例・デモ・ソースコード",
+                            "Mô phỏng, demo và mã nguồn",
+                          )
+                        : t(
+                            "Experience, achievements & qualifications",
+                            "職歴・実績・資格",
+                            "Kinh nghiệm, thành tích và bằng cấp",
+                          )
+                    }
                     onClick={() => chooseView(!!i)}
                   >
                     {label}
@@ -634,7 +667,7 @@ export default function PortfolioDashboard() {
               {!engineer && (
                 <span className="location language-proof">
                   <span>{t("Japanese", "日本語", "Tiếng Nhật")} · JLPT N4</span>
-                  <span>{t("English", "英語", "Tiếng Anh")} · B1 PET</span>
+                  <span>{t("English", "英語", "Tiếng Anh")} · B1</span>
                 </span>
               )}
             </div>

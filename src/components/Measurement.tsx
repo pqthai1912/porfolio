@@ -89,95 +89,104 @@ export function Measurement({ t }: { t: Translate }) {
         {new Date(data.utc).toLocaleDateString(lang)} · {num(data.rows)}{" "}
         {t("synthetic rows", "模擬データ", "dòng giả lập")}
       </small>
-      <div className="benchGrid">
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th>{t("Metric", "指標", "Chỉ số")}</th>
-                <th>DATE()</th>
-                <th>Range</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                [t("Access", "アクセス", "Truy cập"), a.plan.type, b.plan.type],
-                ["Index", a.plan.key, b.plan.key],
-                [
-                  t("Estimate", "推定行数", "Ước tính"),
-                  num(a.plan.rows),
-                  num(b.plan.rows),
-                ],
-                [
-                  t("Examined", "検査行数", "Đã đọc"),
-                  num(a.examined[0].ROWS_EXAMINED),
-                  num(b.examined[0].ROWS_EXAMINED),
-                ],
-                ["p50 · ms", num(a.median), num(b.median)],
-                ["p95 · ms", num(a.p95), num(b.p95)],
-              ].map((row) => (
-                <tr key={row[0]}>
-                  {row.map((v, j) => (
-                    <td key={j}>{v}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <b>{t("Rows examined", "検査行数", "Số dòng đã đọc")}</b>
-          {data.plans.map((x) => (
-            <div key={x.sql}>
-              <p>
-                {x.plan.type} · {num(x.examined[0].ROWS_EXAMINED)}
-              </p>
-              <div className="track53">
-                <span
-                  style={{
-                    width:
-                      (100 * x.examined[0].ROWS_EXAMINED) / data.rows + "%",
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-          <p className="good">
-            ✓ {t("Same IDs", "同一ID", "Cùng tập ID")} · {data.matched}
-          </p>
-          <small>
-            {t(
-              "Two warm-ups, 20 paired runs including fetch.",
-              "予備2回・取得時間を含む20組の計測。",
-              "2 lượt làm nóng, 20 cặp xen kẽ gồm cả nhận dữ liệu.",
-            )}
-          </small>
-        </div>
-      </div>
-      <details>
+      <details className="dateDetail54" open={window.innerWidth > 720}>
         <summary>
-          EXPLAIN ANALYZE ·{" "}
-          {t("Execution plans", "実行計画", "Kế hoạch thực thi")}
+          {num(a.median)} → {num(b.median)} ms · {data.matched} IDs
         </summary>
-        {data.plans.map((x) => (
-          <pre key={x.sql}>
-            {x.sql +
-              "\n\n" +
-              x.analyze.map((r) => Object.values(r).join("\n")).join("\n")}
-          </pre>
-        ))}
+        <div className="benchGrid">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>{t("Metric", "指標", "Chỉ số")}</th>
+                  <th>DATE()</th>
+                  <th>Range</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  [
+                    t("Access", "アクセス", "Truy cập"),
+                    a.plan.type,
+                    b.plan.type,
+                  ],
+                  ["Index", a.plan.key, b.plan.key],
+                  [
+                    t("Estimate", "推定行数", "Ước tính"),
+                    num(a.plan.rows),
+                    num(b.plan.rows),
+                  ],
+                  [
+                    t("Examined", "検査行数", "Đã đọc"),
+                    num(a.examined[0].ROWS_EXAMINED),
+                    num(b.examined[0].ROWS_EXAMINED),
+                  ],
+                  ["p50 · ms", num(a.median), num(b.median)],
+                  ["p95 · ms", num(a.p95), num(b.p95)],
+                ].map((row) => (
+                  <tr key={row[0]}>
+                    {row.map((v, j) => (
+                      <td key={j}>{v}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <b>{t("Rows examined", "検査行数", "Số dòng đã đọc")}</b>
+            {data.plans.map((x) => (
+              <div key={x.sql}>
+                <p>
+                  {x.plan.type} · {num(x.examined[0].ROWS_EXAMINED)}
+                </p>
+                <div className="track53">
+                  <span
+                    style={{
+                      width:
+                        (100 * x.examined[0].ROWS_EXAMINED) / data.rows + "%",
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+            <p className="good">
+              ✓ {t("Same IDs", "同一ID", "Cùng tập ID")} · {data.matched}
+            </p>
+            <small>
+              {t(
+                "Two warm-ups, 20 paired runs including fetch.",
+                "予備2回・取得時間を含む20組の計測。",
+                "2 lượt làm nóng, 20 cặp xen kẽ gồm cả nhận dữ liệu.",
+              )}
+            </small>
+          </div>
+        </div>
+        <details>
+          <summary>
+            EXPLAIN ANALYZE ·{" "}
+            {t("Execution plans", "実行計画", "Kế hoạch thực thi")}
+          </summary>
+          {data.plans.map((x) => (
+            <pre key={x.sql}>
+              {x.sql +
+                "\n\n" +
+                x.analyze.map((r) => Object.values(r).join("\n")).join("\n")}
+            </pre>
+          ))}
+        </details>
+        <div className="controls">
+          <a className="link" href={base + "benchmark.json"}>
+            JSON ↗
+          </a>
+          <a className="link" href={base + "README.md"}>
+            {t("Setup", "手順", "Hướng dẫn")} ↗
+          </a>
+          <a className="link" download href={base + "measure.py"}>
+            {t("Script", "スクリプト", "Mã đo")} ↓
+          </a>
+        </div>
       </details>
-      <div className="controls">
-        <a className="link" href={base + "benchmark.json"}>
-          JSON ↗
-        </a>
-        <a className="link" href={base + "README.md"}>
-          {t("Setup", "手順", "Hướng dẫn")} ↗
-        </a>
-        <a className="link" download href={base + "measure.py"}>
-          {t("Script", "スクリプト", "Mã đo")} ↓
-        </a>
-      </div>
     </div>
   );
 }

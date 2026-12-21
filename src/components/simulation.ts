@@ -8,6 +8,12 @@ export type Config = {
   recovery: string;
   strategy: string;
   speed: number;
+  query: string;
+  rows: number;
+  policy: string;
+  error: string;
+  outcome: string;
+  sample: string;
 };
 export function config(q: URLSearchParams): Config {
   function num(k: string, f: number, min = 1, max = 9999) {
@@ -27,6 +33,12 @@ export function config(q: URLSearchParams): Config {
     pages: +pick("pages", ["237", "60", "500"]),
     fault: pick("fault", ["none", "worker", "save", "notify", "always"]),
     recovery: pick("recovery", ["checkpoint", "restart", "item"]),
+    query: pick("query", ["date", "latest"]),
+    sample: pick("sample", ["ties", "empty"]),
+    rows: +pick("rows", ["60000", "50000", "70000"]),
+    policy: pick("policy", ["all", "batch"]),
+    error: pick("error", ["middle", "first", "last", "none"]),
+    outcome: pick("outcome", ["exhaust", "recover", "first"]),
     speed: +pick("speed", ["1", "0.5", "2"]),
   };
 }
