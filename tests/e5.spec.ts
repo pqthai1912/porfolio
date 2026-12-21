@@ -44,7 +44,7 @@ test("view preference, URL overrides, case links and keyboard", async ({
     page.waitForEvent("download"),
     page.locator("#download").click(),
   ]);
-  expect(download.suggestedFilename()).toBe("CV_PhanQuangThai_PHP_202612.pdf");
+  expect(download.suggestedFilename()).toBe("CV_Dev_PhanQuangThai_PHP_202612.pdf");
 });
 test("all lab demos, architecture, results and media", async ({ page }) => {
   await page.goto(url + "?view=engineer");

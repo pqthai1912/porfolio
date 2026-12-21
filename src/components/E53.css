@@ -644,3 +644,34 @@ main .technical ~ #projects .case strong {
     margin-top: 18px;
   }
 }
+
+.workContribution strong {
+  display: block;
+  margin-top: 12px;
+  color: var(--gold);
+}
+.quality .testPractice {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+}
+.testPractice summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--blue);
+}
+.testPractice summary::after {
+  content: "+";
+  margin-left: auto;
+}
+.testPractice[open] summary::after {
+  content: "−";
+}
+.quality .testPractice p {
+  margin-bottom: 12px;
+  max-width: 82ch;
+}
+.quality .proof {
+  align-items: center;
+}

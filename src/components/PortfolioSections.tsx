@@ -19,6 +19,7 @@ import {
   languages,
   type Language,
   cv,
+  cvFilename,
   email,
   github,
   profile,
@@ -40,10 +41,12 @@ type Props = {
 };
 const skills: [string, string, number[], typeof FiCode][][] = [
   [
-    ["Laravel", "PHP · Queues · Transactions · REST APIs", [1, 2], FaLaravel],
-    ["CakePHP", "PHP · SQL · Pagination", [0], FiCode],
+    ["Laravel", "PHP · REST APIs · Queues · Transactions · Migrations", [1, 2], FaLaravel],
+    ["CakePHP", "PHP · SQL · S3 · Third-party APIs", [0], FiCode],
     ["Vue.js", "Inertia · JavaScript · HTML · CSS", [1], FaVuejs],
-    ["MySQL", "SQL · EXPLAIN · Locking", [0, 2], FaDatabase],
+    ["MySQL", "SQL · EXPLAIN · ROW_NUMBER() · Locking", [0, 2], FaDatabase],
+    ["PostgreSQL", "SQL", [], FaDatabase],
+    ["PHPUnit", "Test design · Mocks · Regression · Code coverage", [], FiCode],
     ["AWS S3", "ListObjects · Pagination", [0], FaAws],
     ["jQuery", "JavaScript · UI", [2], FiCode],
   ],
@@ -54,7 +57,7 @@ const skills: [string, string, number[], typeof FiCode][][] = [
     ["Faster-Whisper", "HY-MT1.5 · llama.cpp", [3], FiCode],
   ],
   [
-    ["AI", "Cursor · Codex · Claude Code", [1], FiCode],
+    ["AI", "OpenAI Codex · Claude Code · Antigravity · Cursor", [], FiCode],
     ["PDF", "dompdf · Laravel queues", [1], FiCode],
     ["DevOps", "Docker · Linux · Git", [], FiCode],
     ["Automation", "AppSheet · Apps Script", [], FiCode],
@@ -143,14 +146,14 @@ export default function PortfolioSections({
                     {
                       [
                         t(
-                          "I reviewed the MySQL plan and filters to cut a query from 30 minutes to 0.3 seconds.",
-                          "クエリを30分から0.3秒に短縮。",
-                          "Giảm thời gian một truy vấn từ 30 phút xuống 0,3 giây.",
+                          "I synced property data via third-party APIs and cut a MySQL query from 30 minutes to 0.3 seconds.",
+                          "外部APIで物件情報を同期し、MySQLのクエリを30分から0.3秒に短縮しました。",
+                          "Tôi đồng bộ dữ liệu qua API bên thứ ba và giảm thời gian truy vấn MySQL từ 30 phút xuống 0,3 giây.",
                         ),
                         t(
-                          "I moved a 237-page PDF export to a Laravel queue to avoid the 30-second request timeout.",
-                          "237ページのPDFを非同期出力し、30秒の制限を回避。",
-                          "Tôi chuyển việc xuất PDF 237 trang sang xử lý nền để tránh giới hạn 30 giây của yêu cầu.",
+                          "I built a CSV importer for about 50,000–70,000 records and moved a 237-page PDF export to a Laravel queue.",
+                          "約5万〜7万件のCSV取り込みを実装し、237ページのPDF出力を非同期化しました。",
+                          "Tôi xây dựng chức năng nhập khoảng 50.000–70.000 bản ghi CSV và chuyển xuất PDF 237 trang sang Laravel Queue.",
                         ),
                         t(
                           "I chose locking strategies to protect stock during simultaneous updates.",
@@ -165,6 +168,12 @@ export default function PortfolioSections({
               </summary>
               <small>{projects[i].dates}</small>
               <p>{projects[i].detail}</p>
+              {projects[i].contributions?.map(({ label, text }) => (
+                <p className="workContribution" key={label}>
+                  <strong>{label}</strong>
+                  {text}
+                </p>
+              ))}
               <button className="link" onClick={() => open(i)}>
                 {projects[i].name} <FiArrowRight />
               </button>
@@ -182,9 +191,9 @@ export default function PortfolioSections({
         </h3>
         <p>
           {t(
-            "I investigated production issues and expanded regression tests with the real estate team.",
-            "本番障害を調査し、業務ルールと境界条件に照らして修正を検証します。",
-            "Tôi điều tra lỗi production, đối chiếu bản sửa với quy tắc nghiệp vụ và kiểm tra các trường hợp biên.",
+            "I designed test cases from business requirements, wrote and ran PHPUnit tests locally, reviewed code coverage and fixed failures.",
+            "業務要件からテストケースを設計し、PHPUnitのテストを作成してローカルで実行しました。カバレッジを確認し、失敗の原因を調べて修正しました。",
+            "Tôi tự thiết kế ca kiểm thử từ yêu cầu nghiệp vụ, viết và chạy PHPUnit trên local, xem độ bao phủ mã nguồn và điều tra, khắc phục lỗi.",
           )}
         </p>
         <h3 id="mentoring">
@@ -201,7 +210,26 @@ export default function PortfolioSections({
             "Tôi hướng dẫn 3 đồng nghiệp làm việc độc lập trong chưa đầy một tháng.",
           )}
         </p>
+        <details className="testPractice">
+          <summary>{t("How I designed and ran tests", "テスト設計から検証まで", "Quy trình thiết kế và thực hiện kiểm thử")}</summary>
+          <p>{t(
+            "I independently designed positive and negative cases for business rules, permissions, boundary values, exceptions and regressions.",
+            "業務ルールや権限に関する正常系・異常系に加え、境界値、例外処理、回帰テストのケースを自分で設計しました。",
+            "Tôi tự thiết kế ca kiểm thử hợp lệ và không hợp lệ cho quy tắc nghiệp vụ, phân quyền, giá trị biên, xử lý ngoại lệ và kiểm thử hồi quy."
+          )}</p>
+          <p>{t(
+            "I prepared data with SQL scripts, database seeders or copies of sample records that matched each workflow. I mocked dependencies to keep tests isolated and protect real data.",
+            "業務フローに合わせてSQLスクリプト、シーダー、既存のサンプルレコードの複製でテストデータを準備しました。実データへの影響を防ぐため、依存先をモックに置き換えました。",
+            "Tôi chuẩn bị dữ liệu bằng script SQL, seeder hoặc bản sao của bản ghi mẫu phù hợp với từng luồng nghiệp vụ. Tôi dùng mock để cô lập các thành phần phụ thuộc và tránh ảnh hưởng đến dữ liệu thật."
+          )}</p>
+          <p>{t(
+            "Under our QA process, the team also verified predefined cases manually in development and production.",
+            "社内のQA手順に従い、チームで事前に定めたケースを開発環境と本番環境で手動検証しました。",
+            "Theo quy trình QA của công ty, nhóm còn kiểm tra thủ công trên môi trường phát triển và production theo các ca kiểm thử đã định sẵn."
+          )}</p>
+        </details>
         <div className="proof">
+          <strong>{t("Personal projects", "個人開発", "Dự án cá nhân")}</strong>
           {[0, 1].map((i) => (
             <button key={i} className="link" onClick={() => setLab(i)}>
               {labs[i].title} ↗
@@ -248,6 +276,15 @@ export default function PortfolioSections({
               {skill === i && (
                 <div>
                   <p>{stack}</p>
+                  {group === 2 && name === "AI" && (
+                    <p>
+                      {t(
+                        "I used AI tools to generate, debug and refactor code. I reviewed and tested the output myself.",
+                        "コード生成、デバッグ、リファクタリングにAIを活用し、生成されたコードは自分でレビューしてテストしました。",
+                        "Tôi dùng AI để tạo mã, gỡ lỗi và tái cấu trúc, sau đó tự rà soát và kiểm thử mã được tạo.",
+                      )}
+                    </p>
+                  )}
                   {links.map((n) => (
                     <button
                       key={n}
@@ -372,7 +409,7 @@ export default function PortfolioSections({
               <h4>
                 {x.title} · {x.dates}
               </h4>
-              <p>{x.detail}</p>
+              <p>{x.printDetail ?? x.detail}</p>
             </div>
           ))}
           <h3>
@@ -384,14 +421,14 @@ export default function PortfolioSections({
           </h3>
           <p>
             {pt(
-              "I mentored three teammates until they could work independently in under a month. I verified fixes against business rules.",
-              "3名の自立を1か月未満で支援し、業務ルールに沿って改修内容を検証しました。",
-              "Tôi hướng dẫn 3 đồng nghiệp làm việc độc lập sau chưa đầy một tháng và kiểm tra bản sửa theo nghiệp vụ.",
+              "I designed and ran PHPUnit tests for business rules, permissions, edge cases and regressions, reviewed coverage and investigated failures. I mentored three developers.",
+              "業務ルール、権限、境界値、回帰テストを設計し、PHPUnitで実行。カバレッジ確認と原因調査を行い、開発者3名を指導しました。",
+              "Tôi thiết kế và chạy PHPUnit cho nghiệp vụ, phân quyền, giá trị biên và hồi quy, xem độ bao phủ và điều tra lỗi. Tôi hướng dẫn 3 lập trình viên.",
             )}
           </p>
           <h3>{printed.nav.skills}</h3>
           <p>
-            PHP · Laravel · CakePHP · Vue.js · MySQL · AWS S3 · PHPUnit · Git
+            PHP · Laravel · CakePHP · Vue.js · MySQL · PostgreSQL · REST APIs · AWS S3 · PHPUnit · Git
           </p>
           <h3>
             {pt(
@@ -450,7 +487,7 @@ export default function PortfolioSections({
             {copied || <FiCopy />}
           </button>
           <div className="actions">
-            <a className="gold" href={cv} download>
+            <a className="gold" href={cv} download={cvFilename}>
               <FiDownload />
               {download}
             </a>

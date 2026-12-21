@@ -28,9 +28,9 @@ function SQL({ t, step }: { t: Translate; step: number }) {
         </h3>
         <p>
           {t(
-            "Compare row IDs for a single calendar day. The project result above was not remeasured.",
-            "1日分のIDを比較します。上記の実績は再計測していません。",
-            "Đối chiếu ID trong một ngày. Kết quả dự án ở trên chưa được đo lại.",
+            "The project used ROW_NUMBER(). This separate example compares row IDs for one day. It does not reproduce the production query.",
+            "実際の案件ではROW_NUMBER()を使用しました。ここでは別の例で1日分のIDを比較します。本番クエリの再現ではありません。",
+            "Dự án thực tế dùng ROW_NUMBER(). Ví dụ độc lập này so sánh ID trong một ngày và không tái hiện truy vấn production.",
           )}
         </p>
         <b>{t("Before", "変更前", "Trước")}</b>
@@ -782,6 +782,12 @@ function Simulation({
           {item.title} · {item.stack}
         </summary>
         <p>{item.detail}</p>
+        {item.contributions?.map(({ label, text }) => (
+          <p className="workContribution" key={label}>
+            <strong>{label}</strong>
+            {text}
+          </p>
+        ))}
       </details>
       {conflict && !invalid && (
         <div className="callout" role="status">

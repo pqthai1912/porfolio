@@ -20,6 +20,7 @@ import {
   commands,
   email,
   cv,
+  cvFilename,
   type Language,
 } from "./profile";
 
@@ -375,7 +376,7 @@ export default function PortfolioDashboard() {
     }
     const answers: Record<string, string> = {
       whoami: "Phan Quang Thai · " + role,
-      skills: "PHP · Laravel · CakePHP · MySQL · Vue.js · AWS · Docker",
+      skills: "PHP · Laravel · CakePHP · MySQL · PostgreSQL · REST APIs · PHPUnit · Vue.js · AWS · Docker",
       experience: "Briswell Viet Nam · 02/2023 – 10/2026",
       projects: projects.map((p) => p.title).join("\n"),
       lab: labs.map((l) => l.title).join("\n"),
@@ -420,7 +421,7 @@ export default function PortfolioDashboard() {
       id="download"
       className={engineer ? "outline" : "gold"}
       href={cv}
-      download
+      download={cvFilename}
     >
       <FiDownload />
       {download}
@@ -584,9 +585,9 @@ export default function PortfolioDashboard() {
               <p>
                 {engineer
                   ? t(
-                      "I optimize SQL queries, move slow tasks to queues and prevent conflicting updates.",
-                      "SQLの高速化、非同期処理、同時更新の制御に取り組んでいます。",
-                      "Tôi tối ưu SQL, xử lý tác vụ nền và ngăn xung đột khi cập nhật dữ liệu.",
+                      "I integrate APIs, build CSV imports, optimize SQL and test business rules with PHPUnit.",
+                      "外部API連携、CSV取り込み、SQLの高速化に取り組み、PHPUnitで業務ルールを検証しています。",
+                      "Tôi tích hợp API, xây dựng chức năng nhập CSV, tối ưu SQL và kiểm thử nghiệp vụ bằng PHPUnit.",
                     )
                   : intro}
               </p>

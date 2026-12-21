@@ -9,6 +9,8 @@ export function translate(lang: Language) {
   return (en: string, ja: string, vi: string) => ({ en, ja, vi })[lang];
 }
 export type Translate = ReturnType<typeof translate>;
+export const cvFilename = "CV_Dev_PhanQuangThai_PHP_202612.pdf";
+// Keep previously shared CV links working.
 export const cv = import.meta.env.BASE_URL + "CV_PhanQuangThai_PHP_202612.pdf";
 export const github = "https://github.com/pqthai1912";
 export const email = "thaiphan1912@gmail.com";
@@ -55,14 +57,29 @@ export function profile(t: Translate) {
       ),
       stack: "CakePHP · MySQL · AWS S3",
       summary: t(
-        "I analyzed the execution plan and refined the query filters.",
-        "実行計画を分析し、検索条件を見直しました。",
-        "Tôi phân tích kế hoạch thực thi và điều chỉnh điều kiện lọc.",
+        "I replaced a correlated subquery with ROW_NUMBER() after reviewing the execution plan.",
+        "実行計画を分析し、相関サブクエリをROW_NUMBER()に置き換えました。",
+        "Tôi phân tích kế hoạch thực thi và thay truy vấn con tương quan bằng ROW_NUMBER().",
       ),
       detail: t(
-        "A query took 30 minutes to finish. After reviewing how MySQL executed it and revising the filters, I brought it down to 0.3 seconds. I also fixed S3 pagination so the application could list more than 1,000 objects.",
-        "30分かかっていたクエリを、実行計画の分析と絞り込み条件の改善で0.3秒に短縮しました。S3のページネーションも修正し、1,000件を超えるオブジェクトを取得できるようにしました。",
-        "Từ kế hoạch thực thi của MySQL, tôi điều chỉnh bộ lọc để giảm thời gian truy vấn từ 30 phút xuống 0,3 giây. Tôi cũng sửa phân trang S3 để lấy đủ danh sách vượt quá 1.000 đối tượng.",
+        "I analyzed the MySQL execution plan and replaced a correlated subquery with the ROW_NUMBER() window function. Query time dropped from 30 minutes to 0.3 seconds. I also fixed S3 pagination to retrieve more than 1,000 objects.",
+        "MySQLの実行計画を分析し、相関サブクエリをウィンドウ関数ROW_NUMBER()に置き換え、処理時間を30分から0.3秒に短縮しました。S3では1,000件を超えるオブジェクトも取得できるようページネーションを修正しました。",
+        "Tôi phân tích kế hoạch thực thi MySQL và thay truy vấn con tương quan bằng hàm cửa sổ ROW_NUMBER(), giảm thời gian từ 30 phút xuống 0,3 giây. Tôi cũng sửa phân trang S3 để lấy đủ hơn 1.000 đối tượng.",
+      ),
+      contributions: [
+        {
+          label: t("Third-party APIs", "外部API連携", "Tích hợp API bên thứ ba"),
+          text: t(
+            "I integrated third-party APIs to sync building counts, construction project data and other property records. Failed requests were retried up to three times.",
+            "外部APIを連携して建物の棟数や建設プロジェクトなどの物件管理データを同期しました。リクエストが失敗した場合は最大3回再試行する仕組みを実装しました。",
+            "Tôi tích hợp API bên thứ ba để đồng bộ số lượng tòa nhà, dữ liệu dự án xây dựng và thông tin quản lý bất động sản. Khi yêu cầu thất bại, hệ thống thử lại tối đa 3 lần.",
+          ),
+        },
+      ],
+      printDetail: t(
+        "I integrated property APIs with up to three retries per failed request. Replacing a correlated MySQL subquery with ROW_NUMBER() cut query time from 30 minutes to 0.3 seconds.",
+        "物件データの外部API連携に最大3回の再試行を実装。MySQLの相関サブクエリをROW_NUMBER()に置き換え、30分から0.3秒に短縮しました。",
+        "Tôi đồng bộ dữ liệu bất động sản qua API với tối đa 3 lần thử lại. Thay truy vấn con tương quan bằng ROW_NUMBER() giúp giảm thời gian truy vấn MySQL từ 30 phút xuống 0,3 giây.",
       ),
     },
     {
@@ -92,6 +109,37 @@ export function profile(t: Translate) {
         "The synchronous export exceeded the 30-second POST timeout. I dispatched a batch of Laravel jobs so dompdf could finish after the request returned. An in-app notification tells users when the file is ready.",
         "同期処理ではPOSTの制限時間（30秒）を超えていました。Laravelのバッチジョブでdompdfの処理を継続し、完成時にアプリ内で通知するようにしました。",
         "Xuất đồng bộ vượt giới hạn 30 giây của yêu cầu POST. Tôi dùng Laravel batch jobs để dompdf tiếp tục chạy sau khi trả phản hồi, rồi thông báo trong ứng dụng khi tệp sẵn sàng.",
+      ),
+      contributions: [
+        {
+          label: t("CSV imports", "CSV取り込み", "Nhập CSV"),
+          text: t(
+            "I built an importer for approximately 50,000–70,000 records. It validated values against database column types and processed 1,000 records per batch.",
+            "約5万〜7万件のCSVデータを取り込む機能を実装しました。各値をデータベースの列の型と照合し、1,000件ずつ処理しました。",
+            "Tôi xây dựng chức năng nhập CSV cho khoảng 50.000–70.000 bản ghi. Hệ thống kiểm tra từng giá trị theo kiểu dữ liệu của cột tương ứng và xử lý theo lô 1.000 bản ghi.",
+          ),
+        },
+        {
+          label: t("Transactions & errors", "トランザクションと例外処理", "Giao dịch và xử lý lỗi"),
+          text: t(
+            "I set transaction boundaries according to business rules. For interdependent records, any error rolled back the entire import. I handled and logged exceptions to trace the root cause of production failures.",
+            "業務要件に応じてトランザクションの範囲を決めました。レコード間に依存関係がある場合は、エラー時に取り込み全体をロールバックしました。本番障害の原因を追跡できるよう、例外を処理しログに記録しました。",
+            "Tôi xác định phạm vi giao dịch theo yêu cầu nghiệp vụ. Nếu các bản ghi phụ thuộc lẫn nhau, lỗi ở bất kỳ lô nào cũng khiến toàn bộ lần nhập được hoàn tác. Tôi xử lý và ghi log ngoại lệ để truy tìm nguyên nhân lỗi trên production.",
+          ),
+        },
+        {
+          label: t("Schema design", "データベース設計", "Thiết kế cơ sở dữ liệu"),
+          text: t(
+            "I worked directly with Japanese business analysts to clarify requirements and design database schemas. I implemented and tracked schema changes with Laravel migrations.",
+            "日本のビジネスアナリストと直接業務要件を分析し、データベースのスキーマを共同で設計しました。変更の適用と管理にはLaravelのマイグレーションを使用しました。",
+            "Tôi làm việc trực tiếp với nhóm BA Nhật Bản để phân tích yêu cầu nghiệp vụ và cùng thiết kế cấu trúc cơ sở dữ liệu. Tôi dùng Laravel migrations để triển khai và quản lý các thay đổi.",
+          ),
+        },
+      ],
+      printDetail: t(
+        "I designed schemas with Japanese business analysts and used Laravel migrations. I validated CSV imports of about 50,000–70,000 records in batches of 1,000, with full rollback for dependent records on error. I moved a 237-page PDF export to a Laravel queue.",
+        "日本の業務アナリストとDBを設計し、Laravelのマイグレーションで変更を管理。約5万〜7万件のCSVを1,000件ずつ検証・処理し、データ間に依存関係がある場合はエラー時に全件をロールバック。237ページのPDF出力を非同期化しました。",
+        "Tôi cùng BA Nhật thiết kế CSDL và quản lý thay đổi bằng Laravel migrations. Tôi kiểm tra và nhập khoảng 50.000–70.000 bản ghi CSV theo lô 1.000, hoàn tác toàn bộ khi các bản ghi phụ thuộc nhau gặp lỗi. Tôi chuyển xuất PDF 237 trang sang Laravel Queue.",
       ),
     },
     {
