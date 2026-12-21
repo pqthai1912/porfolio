@@ -1,0 +1,155 @@
+{
+  "server": {
+    "version": "8.3.0",
+    "buffer_bytes": 134217728,
+    "optimizer": "index_merge=on,index_merge_union=on,index_merge_sort_union=on,index_merge_intersection=on,engine_condition_pushdown=on,index_condition_pushdown=on,mrr=on,mrr_cost_based=on,block_nested_loop=on,batched_key_access=off,materialization=on,semijoin=on,loosescan=on,firstmatch=on,duplicateweedout=on,subquery_materialization_cost_based=on,use_index_extensions=on,condition_fanout_filter=on,derived_merge=on,use_invisible_indexes=off,skip_scan=on,hash_join=on,subquery_to_derived=off,prefer_ordering_index=on,hypergraph_optimizer=off,derived_condition_pushdown=on,hash_set_operations=on"
+  },
+  "os": "Windows",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+  "logical_cpus": 12,
+  "utc": "2026-12-21T13:55:36.508791+00:00",
+  "ddl": "CREATE TABLE events(id INT PRIMARY KEY, building INT NOT NULL, ts DATETIME NOT NULL, INDEX ix_latest(building,ts DESC,id DESC)) ENGINE=InnoDB",
+  "seed": 54,
+  "rows": 100000,
+  "groups": 1000,
+  "matched": 1000,
+  "same_ids": true,
+  "timezone": "+00:00",
+  "method": "Local PyMySQL wall time including fetch, two warmups per query, 20 alternating paired runs, nearest-rank p95",
+  "plans": [
+    {
+      "sql": "SELECT id FROM events e WHERE id=(SELECT id FROM events x WHERE x.building=e.building ORDER BY ts DESC,id DESC LIMIT 1)",
+      "plan": [
+        {
+          "id": 1,
+          "select_type": "PRIMARY",
+          "table": "e",
+          "partitions": null,
+          "type": "index",
+          "possible_keys": null,
+          "key": "ix_latest",
+          "key_len": "13",
+          "ref": null,
+          "rows": 100256,
+          "filtered": 100.0,
+          "Extra": "Using where; Using index"
+        },
+        {
+          "id": 2,
+          "select_type": "DEPENDENT SUBQUERY",
+          "table": "x",
+          "partitions": null,
+          "type": "ref",
+          "possible_keys": "ix_latest",
+          "key": "ix_latest",
+          "key_len": "4",
+          "ref": "e54_latest.e.building",
+          "rows": 99,
+          "filtered": 100.0,
+          "Extra": "Using index; Using filesort"
+        }
+      ],
+      "analyze": [
+        {
+          "EXPLAIN": "-> Filter: (e.id = (select #2))  (cost=10082 rows=100256) (actual time=0.714..3940 rows=1000 loops=1)\n    -> Covering index scan on e using ix_latest  (cost=10082 rows=100256) (actual time=0.0312..23.4 rows=100000 loops=1)\n    -> Select #2 (subquery in condition; dependent)\n        -> Limit: 1 row(s)  (cost=10.3 rows=1) (actual time=0.0385..0.0386 rows=1 loops=100000)\n            -> Sort: x.ts DESC, x.id DESC, limit input to 1 row(s) per chunk  (cost=10.3 rows=99.6) (actual time=0.0384..0.0384 rows=1 loops=100000)\n                -> Covering index lookup on x using ix_latest (building=e.building)  (cost=10.3 rows=99.6) (actual time=0.0166..0.0263 rows=101 loops=100000)\n"
+        }
+      ],
+      "examined": [
+        {
+          "ROWS_EXAMINED": 10317886
+        }
+      ],
+      "ms": [
+        3522.4988,
+        3685.8031,
+        3601.2237,
+        3427.8805,
+        3514.1151,
+        3548.5333,
+        3462.4458,
+        3673.4534,
+        3542.2068,
+        3690.5451,
+        3499.2591,
+        3608.9052,
+        3871.307,
+        3545.2027,
+        3778.7471,
+        4445.1018,
+        4013.7069,
+        4023.2172,
+        4150.4042,
+        3646.6489
+      ],
+      "median": 3627.777,
+      "p95": 4150.4042
+    },
+    {
+      "sql": "WITH r AS (SELECT id, ROW_NUMBER() OVER (PARTITION BY building ORDER BY ts DESC,id DESC) AS rn FROM events) SELECT id FROM r WHERE rn=1",
+      "plan": [
+        {
+          "id": 1,
+          "select_type": "PRIMARY",
+          "table": "<derived2>",
+          "partitions": null,
+          "type": "ref",
+          "possible_keys": "<auto_key0>",
+          "key": "<auto_key0>",
+          "key_len": "8",
+          "ref": "const",
+          "rows": 10,
+          "filtered": 100.0,
+          "Extra": null
+        },
+        {
+          "id": 2,
+          "select_type": "DERIVED",
+          "table": "events",
+          "partitions": null,
+          "type": "index",
+          "possible_keys": null,
+          "key": "ix_latest",
+          "key_len": "13",
+          "ref": null,
+          "rows": 100256,
+          "filtered": 100.0,
+          "Extra": "Using index; Using filesort"
+        }
+      ],
+      "analyze": [
+        {
+          "EXPLAIN": "-> Index lookup on r using <auto_key0> (rn=1)  (cost=10026..10029 rows=10) (actual time=847..848 rows=1000 loops=1)\n    -> Materialize CTE r  (cost=10026..10026 rows=100256) (actual time=847..847 rows=100000 loops=1)\n        -> Window aggregate: row_number() OVER (PARTITION BY `events`.building ORDER BY `events`.ts desc,`events`.id desc )   (cost=0 rows=100256) (actual time=713..754 rows=100000 loops=1)\n            -> Sort: `events`.building, `events`.ts DESC, `events`.id DESC  (cost=10082 rows=100256) (actual time=713..720 rows=100000 loops=1)\n                -> Covering index scan on events using ix_latest  (cost=10082 rows=100256) (actual time=0.0317..22.1 rows=100000 loops=1)\n"
+        }
+      ],
+      "examined": [
+        {
+          "ROWS_EXAMINED": 1000
+        }
+      ],
+      "ms": [
+        152.7723,
+        151.5964,
+        150.4768,
+        153.6514,
+        154.6715,
+        163.0574,
+        163.4553,
+        158.7091,
+        152.8473,
+        153.5941,
+        157.3601,
+        156.2748,
+        175.7184,
+        169.1221,
+        159.9232,
+        157.0823,
+        193.3608,
+        198.7508,
+        178.9433,
+        176.1042
+      ],
+      "median": 158.035,
+      "p95": 193.3608
+    }
+  ]
+}
