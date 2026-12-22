@@ -61,12 +61,12 @@ export function ImportDemo({
           ))}
         </div>
         <label>
-          {t("Type mismatch", "型エラー", "Lỗi kiểu dữ liệu")}{" "}
+          {t("Validation scenario", "検証シナリオ", "Kịch bản kiểm tra")}{" "}
           <select
             value={c.error}
             onChange={(e) => update({ error: e.target.value })}
           >
-            {["first", "middle", "last", "none"].map((v, i) => (
+            {["first", "middle", "last", "none", "date"].map((v, i) => (
               <option value={v} key={v}>
                 {
                   [
@@ -74,6 +74,11 @@ export function ImportDemo({
                     t("Batch 42", "バッチ42", "Lô 42"),
                     t("Last row", "末尾", "Dòng cuối"),
                     t("No error", "エラーなし", "Không lỗi"),
+                    t(
+                      "Invalid date · 32,014",
+                      "日付エラー · 32,014",
+                      "Sai ngày · 32.014",
+                    ),
                   ][i]
                 }
               </option>
@@ -105,47 +110,78 @@ export function ImportDemo({
                 : t("Batch rolled back", "バッチ取消", "Hoàn tác lô lỗi")}
             </b>
             <pre>
-              import #074 · {step} / {total}
-              {"\n"}row {row} · score · invalid_integer{"\n"}N/A → INT ·
-              rollback_{c.policy}
+              import #074 · {failureBatch(c)} / {total}
+              {"\n"}row {row} ·{" "}
+              {c.error === "date"
+                ? "2026-02-30 · invalid_date"
+                : "score · invalid_integer · N/A → INT"}{" "}
+              · rollback_{c.policy}
             </pre>
-            <button onClick={fix}>
-              {c.policy === "all"
-                ? t("Fix & restart", "修正して再実行", "Sửa và chạy lại")
-                : t("Fix & resume", "修正して続行", "Sửa và tiếp tục")}
-            </button>
+            {c.error === "date" && c.policy === "batch" && step < total ? (
+              <p>
+                {t(
+                  "Continuing independent batches",
+                  "残りの独立バッチを処理",
+                  "Tiếp tục các lô độc lập",
+                )}
+              </p>
+            ) : (
+              <button onClick={fix}>
+                {c.policy === "all"
+                  ? t("Fix & restart", "修正して再実行", "Sửa và chạy lại")
+                  : c.error === "date"
+                    ? t("Repair batch 33", "バッチ33を修正", "Sửa lô 33")
+                    : t("Fix & resume", "修正して続行", "Sửa và tiếp tục")}
+              </button>
+            )}
           </div>
         ) : done === total ? (
           <strong>✓ PASS · {committed}</strong>
         ) : null}
         <p>
           {t(
-            "On error · dependent / independent",
-            "エラー時・全件 / 分割",
-            "Khi lỗi · phụ thuộc / độc lập",
+            c.error === "date"
+              ? "Final totals · dependent / independent"
+              : "At first error · dependent / independent",
+            c.error === "date"
+              ? "最終結果・全件 / 分割"
+              : "エラー時・全件 / 分割",
+            c.error === "date"
+              ? "Kết quả cuối · phụ thuộc / độc lập"
+              : "Khi lỗi · phụ thuộc / độc lập",
           )}{" "}
-          {c.error === "none" ? "—" : "0 / " + (failureBatch(c) - 1) * 1000}
+          {c.error === "none"
+            ? "—"
+            : "0 / " +
+              (c.error === "date"
+                ? c.rows - 1000
+                : (failureBatch(c) - 1) * 1000)}
         </p>
       </div>
     </div>
   );
 }
-export function ApiDemo({ c, step, t, update }: Props) {
-  const [duplicate, setDuplicate] = useState(false);
+export function ApiDemo({
+  c,
+  step,
+  t,
+  update,
+  repeat,
+}: Props & { repeat: () => void }) {
+  const duplicate = c.repeat === "1";
   const count = stepsFor(4, c)!,
     finished = step === count,
-    ok = finished && c.outcome !== "exhaust";
+    ok = finished && !["bad", "exhaust"].includes(c.outcome);
   return (
     <div className="split data54">
       <div>
         <h3>{t("Request timeline", "リクエスト履歴", "Lịch sử yêu cầu")}</h3>
         <div className="controls">
-          {["first", "recover", "exhaust"].map((outcome, i) => (
+          {["first", "recover", "exhaust", "bad"].map((outcome, i) => (
             <button
               key={i}
               aria-pressed={c.outcome === outcome}
               onClick={() => {
-                setDuplicate(false);
                 update({ outcome });
               }}
             >
@@ -154,6 +190,7 @@ export function ApiDemo({ c, step, t, update }: Props) {
                   t("First try", "初回成功", "Lần đầu"),
                   t("Recover", "復旧", "Phục hồi"),
                   t("Exhaust retries", "上限到達", "Hết lượt"),
+                  "HTTP 400",
                 ][i]
               }
             </button>
@@ -169,9 +206,14 @@ export function ApiDemo({ c, step, t, update }: Props) {
                 ? "—"
                 : ok && i === count - 1
                   ? "200 OK"
-                  : i % 2
-                    ? "503"
-                    : t("Timeout", "時間切れ", "Quá hạn")}
+                  : c.outcome === "bad"
+                    ? "400"
+                    : [
+                        "503",
+                        "429",
+                        t("Timeout", "時間切れ", "Quá hạn"),
+                        "503",
+                      ][i]}
             </b>
           </p>
         ))}
@@ -187,7 +229,9 @@ export function ApiDemo({ c, step, t, update }: Props) {
           {ok
             ? "validated · upsert_once"
             : finished
-              ? "retry_exhausted · no write"
+              ? c.outcome === "bad"
+                ? "invalid_request · no write"
+                : "retry_exhausted · no write"
               : step
                 ? "retry_pending"
                 : "idle"}
@@ -197,7 +241,7 @@ export function ApiDemo({ c, step, t, update }: Props) {
         </p>
         {ok && (
           <div>
-            <button onClick={() => setDuplicate(true)}>
+            <button onClick={repeat}>
               {t("Repeat response", "応答を再送", "Gửi lại phản hồi")}
             </button>
             {duplicate && (
@@ -357,38 +401,82 @@ export function Latest({ t, step, c, update }: Props) {
             {report.matched} IDs · 20 {t("paired runs", "組", "cặp đo")} ·
             ix_latest
           </p>
-          <div className="split">
-            {report.plans.map((plan, i) => (
-              <div key={i}>
-                <b>
-                  {i
-                    ? "ROW_NUMBER()"
-                    : t(
-                        "Correlated subquery",
-                        "相関サブクエリ",
-                        "Truy vấn con tương quan",
-                      )}
-                </b>
-                <pre>{plan.sql}</pre>
-                <output>
-                  {t("Median", "中央値", "Trung vị")} {plan.median} ms
-                </output>
-                <p>p95 · {plan.p95} ms</p>
-                <small>ROWS_EXAMINED · {plan.examined[0].ROWS_EXAMINED}</small>
-                <details>
-                  <summary>EXPLAIN ANALYZE</summary>
-                  <pre>{plan.analyze[0].EXPLAIN}</pre>
-                </details>
+          <div className="timing55">
+            {report.plans.map((plan) => (
+              <div key={plan.sql}>
+                <b>{plan.median} ms</b>
+                <i
+                  style={{
+                    width:
+                      (100 * plan.median) /
+                        Math.max(...report.plans.map((p) => p.median)) +
+                      "%",
+                  }}
+                />
               </div>
             ))}
           </div>
-          <p>
-            {t(
-              "Local only. Statement counters can omit reads inside a derived table. See the full plan.",
-              "ローカル計測。派生表内の読み取りはカウンタに含まれない場合があります。実行計画を参照。",
-              "Đo local. Bộ đếm có thể bỏ qua lượt đọc trong bảng dẫn xuất. Xem kế hoạch thực thi.",
-            )}
-          </p>
+          <details className="plan55" open={window.innerWidth > 960}>
+            <summary>
+              {t(
+                "Execution plan & SQL",
+                "実行計画とSQL",
+                "Kế hoạch thực thi và SQL",
+              )}{" "}
+              · 22.96×
+            </summary>
+            <div className="flow55">
+              {[
+                t("100,000 events", "100,000件", "100.000 sự kiện"),
+                t("1,000 buildings", "1,000棟", "1.000 tòa nhà"),
+                "ROW_NUMBER()",
+                "1,000 IDs",
+              ].map((v) => (
+                <b key={v}>{v}</b>
+              ))}
+            </div>
+            <p>
+              {t(
+                "The outer statement counter (1,000) only describes one stage. EXPLAIN ANALYZE shows 100,000 rows entering the ranking step. Check rows × loops at each node.",
+                "外側の件数は1,000件です。順位付けの入力は10万件。EXPLAIN ANALYZE の各段階で rows × loops を確認します。",
+                "Bộ đếm ngoài ghi 1.000 dòng. EXPLAIN ANALYZE cho thấy bước xếp hạng nhận 100.000 dòng. Đọc rows × loops ở từng nút.",
+              )}
+            </p>
+            <div className="split">
+              {report.plans.map((plan, i) => (
+                <div key={i}>
+                  <b>
+                    {i
+                      ? "ROW_NUMBER()"
+                      : t(
+                          "Correlated subquery",
+                          "相関サブクエリ",
+                          "Truy vấn con tương quan",
+                        )}
+                  </b>
+                  <pre>{plan.sql}</pre>
+                  <output>
+                    {t("Median", "中央値", "Trung vị")} {plan.median} ms
+                  </output>
+                  <p>p95 · {plan.p95} ms</p>
+                  <small>
+                    ROWS_EXAMINED · {plan.examined[0].ROWS_EXAMINED}
+                  </small>
+                  <details>
+                    <summary>EXPLAIN ANALYZE</summary>
+                    <pre>{plan.analyze[0].EXPLAIN}</pre>
+                  </details>
+                </div>
+              ))}
+            </div>
+            <p>
+              {t(
+                "Local only. Statement counters can omit reads inside a derived table. See the full plan.",
+                "ローカル計測。派生表内の読み取りはカウンタに含まれない場合があります。実行計画を参照。",
+                "Đo local. Bộ đếm có thể bỏ qua lượt đọc trong bảng dẫn xuất. Xem kế hoạch thực thi.",
+              )}
+            </p>
+          </details>
           <a className="link" href={base + "json"} download>
             JSON ↓
           </a>

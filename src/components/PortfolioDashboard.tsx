@@ -30,6 +30,7 @@ import "./E5.css";
 import "./E52.css";
 import "./E53.css";
 import "./E54.css";
+import "./E55.css";
 
 const params = new URLSearchParams(location.search);
 const portrait = "a";
@@ -107,17 +108,21 @@ export default function PortfolioDashboard() {
         window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
+      for (const id of history.state?.panels ?? []) {
+        const panel = document.getElementById(id);
+        if (panel instanceof HTMLDetailsElement) panel.open = true;
+      }
       const el = document.getElementById(target);
       if (el) {
         if (el instanceof HTMLDetailsElement) el.open = true;
-        el.tabIndex = -1;
+        if (!el.matches("button,a,input,select")) el.tabIndex = -1;
         el.focus({ preventScroll: true });
         (el.closest("#lab") ?? el).scrollIntoView({
           behavior: "instant",
           block: "start",
         });
       }
-      if (history.state?.fromCard && !location.hash.startsWith("#simulation")) {
+      if (history.state?.fromCard) {
         window.scrollTo({ top: history.state.scroll, behavior: "instant" });
         document
           .getElementById(history.state.fromCard)
@@ -167,7 +172,9 @@ export default function PortfolioDashboard() {
     history.scrollRestoration = "manual";
     const stopMedia = () =>
       document
-        .querySelectorAll<HTMLMediaElement>("#lab audio, #lab video")
+        .querySelectorAll<HTMLMediaElement>(
+          "#lab audio, #lab video, .proof55 video",
+        )
         .forEach((media) => media.pause());
     window.addEventListener("portfolio-navigate", stopMedia);
     window.addEventListener("pagehide", stopMedia);
@@ -179,14 +186,32 @@ export default function PortfolioDashboard() {
       window.removeEventListener("popstate", restore);
     };
   }, []);
-  function navigate(id: string, project?: number) {
+  function remember() {
+    const el = document.activeElement;
+    if (!(el instanceof HTMLElement) || !el.id || !el.closest("main")) return;
+    history.replaceState(
+      {
+        ...history.state,
+        fromCard: el.id,
+        scroll: scrollY,
+        panels: Array.from(
+          document.querySelectorAll<HTMLDetailsElement>(
+            "main details[open][id]",
+          ),
+          (d) => d.id,
+        ),
+        group: el.dataset.group,
+        skill: el.dataset.skill,
+      },
+      "",
+    );
+  }
+  function navigate(id: string, project?: number, practice?: number) {
     window.dispatchEvent(new Event("portfolio-navigate"));
     const url = new URL(location.href);
     const opening = project !== undefined && project >= 0;
-    const previous = document.activeElement?.id;
+    if (opening || id === "schema55") remember();
     if (opening && !engineer) {
-      if (previous)
-        history.replaceState({ fromCard: previous, scroll: scrollY }, "");
       url.searchParams.set("view", "engineer");
       setEngineer(true);
     }
@@ -204,6 +229,19 @@ export default function PortfolioDashboard() {
     if (project !== undefined && project >= 0)
       url.searchParams.set("project", labIds[project]);
     url.hash = id;
+    if (id === "schema55") {
+      destination.current = "schema55";
+      url.hash = "experience";
+      url.searchParams.set("schema", "2");
+      setRouteKey((k) => k + 1);
+    }
+    if (practice !== undefined) {
+      url.searchParams.set("tab", "tests");
+      if (practice) url.searchParams.set("practice", String(practice));
+      else url.searchParams.delete("practice");
+      destination.current = "lab-" + project;
+      setRouteKey((k) => k + 1);
+    }
     if (location.href !== url.href) history.pushState(null, "", url);
     setMenu(false);
     if (project !== undefined) setLab(project >= 0 ? project : null);
@@ -211,7 +249,7 @@ export default function PortfolioDashboard() {
       const el = document.getElementById(opening ? "lab-" + project : id);
       if (el) {
         if (el instanceof HTMLDetailsElement) el.open = true;
-        el.tabIndex = -1;
+        if (!el.matches("button,a,input,select")) el.tabIndex = -1;
         el.focus({ preventScroll: true });
         (el.closest("#lab") ?? el).scrollIntoView();
       }
@@ -281,9 +319,9 @@ export default function PortfolioDashboard() {
     "Phan Quang Thai · " + role,
   ]);
   const intro = t(
-    "3+ years building enterprise apps with Laravel, CakePHP and Vue.js. I focus on backend reliability and quality.",
-    "PHPを中心とした業務システム開発を3年以上経験。Laravel・CakePHP・Vue.jsを使用し、信頼性と品質を重視。",
-    "Hơn 3 năm xây dựng ứng dụng doanh nghiệp với Laravel, CakePHP và Vue.js, chú trọng độ tin cậy và chất lượng.",
+    "3+ years building enterprise applications with Laravel, CakePHP and Vue.js, with hands-on experience in API integration, database optimization and automated testing.",
+    "PHPを中心とした業務システム開発を3年以上経験。Laravel・CakePHP・Vue.jsを使用し、API連携、DB最適化、自動テストを担当。",
+    "Hơn 3 năm xây dựng ứng dụng doanh nghiệp với Laravel, CakePHP và Vue.js, tích hợp API, tối ưu cơ sở dữ liệu và kiểm thử tự động.",
   );
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -357,9 +395,10 @@ export default function PortfolioDashboard() {
     history.replaceState(history.state, "", url);
     setLang(next);
   }
-  function showProject(i: number | null) {
+  function showProject(i: number | null, proof?: number) {
     window.dispatchEvent(new Event("portfolio-navigate"));
     const url = new URL(location.href);
+    if (i !== null) remember();
     if (i !== null && !engineer) {
       url.searchParams.set("view", "engineer");
       setEngineer(true);
@@ -368,20 +407,24 @@ export default function PortfolioDashboard() {
     else url.searchParams.set("case", caseIds[i]);
     for (const key of [...url.searchParams.keys()])
       if (!["case", "lang", "view"].includes(key)) url.searchParams.delete(key);
+    if (proof) url.searchParams.set("proof", String(proof));
+    if (i === 0) url.searchParams.set("query", "latest");
     url.hash = i === null ? "projects" : "simulation";
-    history.pushState(null, "", url);
+    history.pushState({ returnTo: history.state?.fromCard }, "", url);
     if (i === null) {
       setSelected(null);
       return;
     }
     if (selected === i) {
-      destination.current = "simulation";
+      destination.current = proof ? "evidence55" : "simulation";
       setRouteKey((k) => k + 1);
     }
     setLab(null);
     setSelected(i);
     requestAnimationFrame(() => {
-      const target = document.getElementById("simulation");
+      const target = document.getElementById(
+        proof ? "evidence55" : "simulation",
+      );
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "start" });
     });
@@ -560,7 +603,17 @@ export default function PortfolioDashboard() {
           </div>
         </div>
       </header>
-      <main inert={menu} onClick={() => setMenu(false)}>
+      <main
+        onClickCapture={(event) => {
+          // WebKit does not focus a button on pointer activation.
+          const button = (event.target as Element).closest<HTMLButtonElement>(
+            "button[id]",
+          );
+          if (button && !button.disabled) button.focus({ preventScroll: true });
+        }}
+        inert={menu}
+        onClick={() => setMenu(false)}
+      >
         <article id="home" className={engineer ? "technical" : ""}>
           <div className="wrap hero">
             <img
@@ -616,13 +669,24 @@ export default function PortfolioDashboard() {
               <h1>Phan Quang Thai</h1>
               <h2>{role.replace("Full-stack", "Full‑stack")}</h2>
               <p>
-                {engineer
-                  ? t(
-                      "I integrate APIs, build CSV imports, optimize SQL and test business rules with PHPUnit.",
-                      "外部API連携、CSV取り込み、SQLの高速化に取り組み、PHPUnitで業務ルールを検証しています。",
-                      "Tôi tích hợp API, xây dựng chức năng nhập CSV, tối ưu SQL và kiểm thử nghiệp vụ bằng PHPUnit.",
-                    )
-                  : intro}
+                {engineer ? (
+                  t(
+                    "I integrate APIs, build CSV imports, optimize SQL and test business rules with PHPUnit.",
+                    "外部API連携、CSV取り込み、SQLの高速化に取り組み、PHPUnitで業務ルールを検証しています。",
+                    "Tôi tích hợp API, xây dựng chức năng nhập CSV, tối ưu SQL và kiểm thử nghiệp vụ bằng PHPUnit.",
+                  )
+                ) : (
+                  <>
+                    <span className="long55">{intro}</span>
+                    <span className="short55">
+                      {t(
+                        "3+ years in PHP full-stack development, API integration, SQL optimization and automated testing.",
+                        "PHPフルスタック開発歴3年以上。API連携、SQL最適化、自動テストを担当。",
+                        "Hơn 3 năm làm PHP full-stack, tích hợp API, tối ưu SQL và kiểm thử tự động.",
+                      )}
+                    </span>
+                  </>
+                )}
               </p>
               <div className="actions">
                 {engineer ? (
@@ -676,7 +740,7 @@ export default function PortfolioDashboard() {
         <PortfolioSections
           key={routeKey}
           lab={lab}
-          setLab={(n) => navigate("lab", n)}
+          setLab={(n, p) => navigate("lab", n, p)}
           go={navigate}
           t={t}
           open={showProject}

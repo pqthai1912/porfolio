@@ -82,7 +82,7 @@ test("credentials, foreign keys, workflow and focus", async ({ page }) => {
   await expect(page.locator(".schema54")).toContainText("UNIQUE");
   await expect(page.locator(".schema54")).toContainText("FK");
   await page.reload();
-  await expect(page.getByText("Check sample")).toBeVisible();
+  await expect(page.locator(".schema54")).toContainText("UNIQUE ✕");
   await page.goto(
     "/porfolio/?view=engineer&lang=en&project=training&tab=tests#lab",
   );

@@ -12,6 +12,7 @@ import {
 } from "./simulation";
 
 import { Measurement } from "./Measurement";
+import { Evidence55 } from "./Evidence55";
 import { ImportDemo, ApiDemo, Latest } from "./DataCases";
 import { extraCases, stepsFor, tradeoffs } from "./dataModels";
 const sqlRows = compareDay();
@@ -603,6 +604,9 @@ function simulationLink(
     view: u.searchParams.get("view") || "recruiter",
     lang: t("en", "ja", "vi"),
     case: caseIds[index],
+    ...(index >= 3 && ["1", "2"].includes(u.searchParams.get("proof") || "")
+      ? { proof: u.searchParams.get("proof")! }
+      : {}),
     tab: code ? "code" : "compare",
     step: String(step),
     ...(index === 1 && duplicate
@@ -615,7 +619,11 @@ function simulationLink(
             k === "speed" ||
             (index === 0 && ["query", "sample"].includes(k)) ||
             (index === 3 && ["rows", "policy", "error"].includes(k)) ||
-            (index === 4 && k === "outcome") ||
+            (index === 4 &&
+              (k === "outcome" ||
+                (k === "repeat" &&
+                  step === stepsFor(index, c) &&
+                  c.repeat === "1"))) ||
             (index === 1
               ? ["pages", "fault", "recovery"].includes(k)
               : index === 2 &&
@@ -680,6 +688,7 @@ function Simulation({
   function reset() {
     setPlayback("idle");
     move(0);
+    if (index === 4) set((v) => ({ ...v, repeat: "0" }));
     send(-1);
     share("");
   }
@@ -692,7 +701,7 @@ function Simulation({
         ),
       );
     } else if (!p.speed) reset();
-    set({ ...c, ...p });
+    set({ ...c, ...(!p.speed ? { repeat: "0" } : {}), ...p });
   }
   useEffect(() => {
     const stop = () =>
@@ -754,6 +763,11 @@ function Simulation({
       id="simulation"
       tabIndex={-1}
     >
+      {history.state?.returnTo && (
+        <button className="link" onClick={() => history.back()}>
+          ← {t("Return", "戻る", "Quay lại")}
+        </button>
+      )}
       <div className="section-bar">
         <b>
           {t("Project outcome", "業務実績", "Kết quả dự án")} · {item.result}{" "}
@@ -787,11 +801,12 @@ function Simulation({
           {shared}
         </button>
       </div>
-      <details className="caseContext54" open={window.innerWidth > 720}>
+      <p className="decision54">{item.summary}</p>
+      <details className="caseContext54" open={window.innerWidth > 960}>
         <summary>
           {t("Decision & trade-off", "判断と注意点", "Quyết định và đánh đổi")}
         </summary>
-        <p className="decision54">{item.summary}</p>
+
         <p className="trade54">
           <b>{t("Trade-off", "設計上の注意", "Đánh đổi")}</b> ·{" "}
           {tradeoffs(t)[index]}
@@ -947,7 +962,11 @@ function Simulation({
           }}
         />
       ) : index === 4 ? (
-        <ApiDemo key={step} {...props} />
+        <ApiDemo
+          key={step}
+          {...props}
+          repeat={() => set({ ...c, repeat: "1" })}
+        />
       ) : (
         <Stock
           {...props}
@@ -958,6 +977,7 @@ function Simulation({
           }}
         />
       )}
+      {index >= 3 && <Evidence55 t={t} api={index === 4} />}
       {code && (
         <aside>
           <pre>
@@ -975,7 +995,7 @@ function Simulation({
                 c.policy === "all"
                   ? "// Roll back every chunk on failure\nDB::transaction(function () use ($chunks) {\n  foreach ($chunks as $rows) validateAndSave($rows);\n});"
                   : "// Commit independent batches\nforeach ($chunks as $rows) DB::transaction(fn() => validateAndSave($rows));",
-                "// Four total attempts including the first request\n$response = Http::retry(4, 250)->get($url);\nstoreOnce(validatePayload($response->json()));",
+                "// Four total attempts including the first request\n$response = Http::retry(4, 250, $isTransient)->get($url);\nstoreOnce(validatePayload($response->json()));",
               ][index]
             }
           </pre>
@@ -1038,11 +1058,13 @@ export function CaseStudies({
   t,
   index,
   select,
+  schema,
 }: {
+  schema: () => void;
   projects: Project[];
   t: Translate;
   index: number | null;
-  select: (n: number | null) => void;
+  select: (n: number | null, proof?: number) => void;
 }) {
   return (
     <section id="projects">
@@ -1061,6 +1083,7 @@ export function CaseStudies({
           <button
             key={i}
             className="panel case"
+            id={"case-" + i}
             aria-pressed={index === i}
             aria-expanded={index === i}
             onClick={() => select(i)}
@@ -1076,6 +1099,18 @@ export function CaseStudies({
             </span>
           </button>
         ))}
+      </div>
+      <div className="quick55">
+        <button id="schema-link55" className="link" onClick={schema}>
+          ERD · {t("Schema design", "DB設計", "Thiết kế dữ liệu")} →
+        </button>
+        <button
+          id="coverage-link55"
+          className="link"
+          onClick={() => select(3, 1)}
+        >
+          PHPUnit · {t("Coverage", "網羅率", "Độ bao phủ")} →
+        </button>
       </div>
       {index !== null && (
         <Simulation

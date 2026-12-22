@@ -32,10 +32,10 @@ import { Lab } from "./Lab";
 
 type Props = {
   lab: number | null;
-  setLab: (n: number) => void;
+  setLab: (n: number, practice?: number) => void;
   go: (id: string) => void;
   t: Translate;
-  open: (i: number | null) => void;
+  open: (i: number | null, proof?: number) => void;
   download: string;
   selected: number | null;
   engineer: boolean;
@@ -84,9 +84,15 @@ export default function PortfolioSections({
   const [printLang, printIn] = useState<Language>("en");
   const pt = translate(printLang);
   const printed = profile(pt);
-  const [group, setGroup] = useState(0);
+  const [group, setGroup] = useState<number>(
+    () => Number(history.state?.group) || 0,
+  );
   const [skill, setSkill] = useState(() =>
-    window.matchMedia("(max-width: 720px)").matches ? -1 : 0,
+    history.state?.skill !== undefined
+      ? Number(history.state.skill)
+      : window.matchMedia("(max-width: 720px)").matches
+        ? -1
+        : 0,
   );
   const [copied, copy] = useState("");
 
@@ -153,6 +159,7 @@ export default function PortfolioSections({
             <details
               key={i}
               name="jobs"
+              id={"job-" + i}
               open={
                 i === 1 && new URLSearchParams(location.search).has("schema")
               }
@@ -160,6 +167,7 @@ export default function PortfolioSections({
               <summary>
                 <b>
                   {projects[i].title}
+                  <small>{projects[i].dates}</small>
                   <em>
                     {
                       [
@@ -184,7 +192,6 @@ export default function PortfolioSections({
                 </b>
                 <span>{projects[i].stack}</span>
               </summary>
-              <small>{projects[i].dates}</small>
               <div className="contributions54">
                 <p>
                   <strong>
@@ -203,11 +210,19 @@ export default function PortfolioSections({
                   </p>
                 ))}
               </div>
-              <button className="link" onClick={() => open(i)}>
+              <button
+                id={"work-case-" + i}
+                className="link"
+                onClick={() => open(i)}
+              >
                 {projects[i].name} <FiArrowRight />
               </button>
               {i !== 2 && (
-                <button className="link" onClick={() => open(i === 1 ? 3 : 4)}>
+                <button
+                  id={"work-data-" + i}
+                  className="link"
+                  onClick={() => open(i === 1 ? 3 : 4)}
+                >
                   {i === 1
                     ? t("CSV import", "CSV取り込み", "Nhập CSV")
                     : t("API sync", "API連携", "Đồng bộ API")}{" "}
@@ -217,6 +232,7 @@ export default function PortfolioSections({
               {i === 1 && (
                 <details
                   className="schema54"
+                  id="schema55"
                   open={new URLSearchParams(location.search).has("schema")}
                 >
                   <summary>
@@ -326,10 +342,22 @@ export default function PortfolioSections({
           </p>
         </details>
         <div className="proof">
-          <strong>{t("Personal projects", "個人開発", "Dự án cá nhân")}</strong>
+          <button className="link" id="mocking55" onClick={() => setLab(0, 4)}>
+            04 · {t("Mocking", "モック", "Mock")} ↗
+          </button>
           {[0, 1, 2].map((i) => (
-            <button key={i} className="link" onClick={() => setLab(i)}>
-              {labs[i].title} ↗
+            <button
+              key={i}
+              id={"quality-" + i}
+              className="link"
+              onClick={() => setLab(i, i === 0 ? 2 : i === 1 ? 0 : undefined)}
+            >
+              {i === 0
+                ? t("02 · Test design", "02 · テスト設計", "02 · Thiết kế test")
+                : i === 1
+                  ? t("k6 · Load results", "k6 · 負荷試験", "k6 · Kết quả tải")
+                  : labs[i].title}{" "}
+              ↗
             </button>
           ))}
         </div>
@@ -383,17 +411,37 @@ export default function PortfolioSections({
                     </p>
                   )}
                   {group === 0 && name === "PHPUnit" && (
-                    <button className="link" onClick={() => go("practice")}>
-                      PHPUnit ↗
+                    <button
+                      className="link"
+                      id="skill-test"
+                      data-group={group}
+                      data-skill={i}
+                      onClick={() => setLab(0, 4)}
+                    >
+                      PHPUnit · 04 ↗
+                    </button>
+                  )}
+                  {group === 0 && name === "Laravel" && (
+                    <button
+                      id="skill-csv"
+                      className="link"
+                      data-group={group}
+                      data-skill={i}
+                      onClick={() => open(3)}
+                    >
+                      CSV ↗
                     </button>
                   )}
                   {links.map((n) => (
                     <button
                       key={n}
+                      id={"skill-" + group + "-" + i + "-" + n}
+                      data-group={group}
+                      data-skill={i}
                       className="link"
                       onClick={() => {
                         if (group !== 1) return open(n);
-                        setLab(n);
+                        setLab(n, n === 0 ? 2 : n === 1 ? 0 : undefined);
                         requestAnimationFrame(() =>
                           document
                             .getElementById("lab-" + n)
@@ -429,20 +477,24 @@ export default function PortfolioSections({
           <div className="skillHint">
             <b>
               {t(
-                "Where I used these skills",
-                "スキルの活用例",
-                "Ứng dụng kỹ năng",
+                "Japanese team collaboration",
+                "日本側との協業",
+                "Phối hợp với đội ngũ Nhật Bản",
               )}
             </b>
             <p>
               {t(
-                "Open a skill to explore work examples or independent projects. Testing practice is documented under Quality & reliability.",
-                "各スキルから業務事例や個人開発を確認できます。テストの進め方は品質と信頼性を参照。",
-                "Mở kỹ năng để xem ví dụ công việc hoặc dự án cá nhân. Quy trình kiểm thử nằm trong phần Chất lượng và độ tin cậy.",
+                "Worked directly with Japanese business analysts to clarify employee evaluation requirements and design database tables.",
+                "日本のBAと直接連携し、人事評価の要件を整理してデータベースを設計しました。",
+                "Tôi làm việc trực tiếp với BA Nhật để phân tích yêu cầu đánh giá nhân viên và thiết kế cơ sở dữ liệu.",
               )}
             </p>
-            <button className="link" onClick={() => go("practice")}>
-              {t("Testing practice", "テストの進め方", "Quy trình kiểm thử")} →
+            <button
+              className="link"
+              id="collab55"
+              onClick={() => go("schema55")}
+            >
+              {t("Schema decisions", "DB設計", "Thiết kế dữ liệu")} →
             </button>
           </div>
         </div>
@@ -456,6 +508,7 @@ export default function PortfolioSections({
       t={t}
       index={selected}
       select={open}
+      schema={() => go("schema55")}
     />
   );
   const experiments = (
@@ -481,6 +534,7 @@ export default function PortfolioSections({
             {stats.map(([Icon, num, label, note], i) => (
               <button
                 key={label}
+                id={"metric-" + i}
                 onClick={() => (i === 3 ? go("mentoring") : open([0, 3, 1][i]))}
               >
                 <Icon />
@@ -490,9 +544,9 @@ export default function PortfolioSections({
                   <em>
                     {
                       [
-                        "SQL",
-                        "CSV",
-                        "Queue",
+                        t("Latest record", "最新レコード", "Bản ghi mới nhất"),
+                        t("Explore CSV", "CSV取り込み", "Xem nhập CSV"),
+                        t("Queue workflow", "キュー処理", "Quy trình Queue"),
                         t("Mentoring", "育成", "Hướng dẫn"),
                       ][i]
                     }{" "}

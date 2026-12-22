@@ -50,9 +50,28 @@ export const tradeoffs = (t: Translate) => [
   ),
 ];
 export const failureBatch = (c: Config) =>
-  c.error === "first" ? 1 : c.error === "last" ? c.rows / 1000 : 42;
+  c.error === "date"
+    ? 33
+    : c.error === "first"
+      ? 1
+      : c.error === "last"
+        ? c.rows / 1000
+        : 42;
 // Validate synthetic score fields without retaining personal records.
 export function importFrames(c: Config) {
+  if (c.error === "date") {
+    // Match the recorded import. Independent batches keep going after batch 33.
+    const count = c.policy === "all" ? 33 : c.rows / 1000;
+    return Array.from({ length: count + 1 }, (_, step) => {
+      const failed = step >= 33;
+      const done = step - Number(failed);
+      return {
+        done,
+        committed: c.policy === "all" ? 0 : done * 1000,
+        row: failed ? 32014 : 0,
+      };
+    });
+  }
   const badRow =
     c.error === "first"
       ? 1
@@ -85,7 +104,14 @@ export function importFrames(c: Config) {
 }
 export function stepsFor(i: number, c: Config) {
   if (i === 0 && c.query === "latest") return 3;
-  if (i === 3) return c.error === "none" ? c.rows / 1000 : failureBatch(c);
+  if (i === 3)
+    return c.error === "none" || (c.error === "date" && c.policy === "batch")
+      ? c.rows / 1000
+      : failureBatch(c);
   if (i === 4)
-    return c.outcome === "first" ? 1 : c.outcome === "recover" ? 3 : 4;
+    return ["bad", "first"].includes(c.outcome)
+      ? 1
+      : c.outcome === "recover"
+        ? 3
+        : 4;
 }

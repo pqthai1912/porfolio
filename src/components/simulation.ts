@@ -13,6 +13,7 @@ export type Config = {
   policy: string;
   error: string;
   outcome: string;
+  repeat: string;
   sample: string;
 };
 export function config(q: URLSearchParams): Config {
@@ -33,12 +34,13 @@ export function config(q: URLSearchParams): Config {
     pages: +pick("pages", ["237", "60", "500"]),
     fault: pick("fault", ["none", "worker", "save", "notify", "always"]),
     recovery: pick("recovery", ["checkpoint", "restart", "item"]),
-    query: pick("query", ["date", "latest"]),
+    query: pick("query", ["latest", "date"]),
     sample: pick("sample", ["ties", "empty"]),
     rows: +pick("rows", ["60000", "50000", "70000"]),
     policy: pick("policy", ["all", "batch"]),
-    error: pick("error", ["middle", "first", "last", "none"]),
-    outcome: pick("outcome", ["exhaust", "recover", "first"]),
+    error: pick("error", ["middle", "first", "last", "none", "date"]),
+    outcome: pick("outcome", ["exhaust", "recover", "first", "bad"]),
+    repeat: pick("repeat", ["0", "1"]),
     speed: +pick("speed", ["1", "0.5", "2"]),
   };
 }

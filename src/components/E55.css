@@ -1,0 +1,285 @@
+.short55 {
+  display: none;
+}
+main .skillHint {
+  display: block;
+}
+.work details[name="jobs"] {
+  position: relative;
+  border-left: 2px solid var(--blue);
+  padding-left: 22px;
+}
+.work details[name="jobs"]::before {
+  content: "";
+  position: absolute;
+  top: 25px;
+  left: -7px;
+  background: var(--gold);
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+}
+.work summary small {
+  display: block;
+  color: var(--blue);
+  font-weight: 500;
+}
+main .proof55 {
+  margin-top: 24px;
+  padding: var(--pad54);
+  background: var(--raised54);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+main .proof55 h3 {
+  margin: 8px 0;
+}
+main .proof55 video {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  background: #05121f;
+  margin: 14px auto;
+  aspect-ratio: 16/9;
+  border-radius: 12px;
+}
+main .proof55 small {
+  color: var(--blue);
+}
+.flow55 {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.flow55 > * {
+  padding: 15px;
+  flex: 1 1 135px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.flow55 strong,
+.flow55 b {
+  color: var(--gold);
+}
+main .decision54 {
+  line-height: 1.55;
+  margin: 12px 0;
+}
+main .proof55 a {
+  color: var(--blue);
+}
+@media (max-width: 960px) {
+  main .flow55 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  main .flow55 > * {
+    padding: 10px;
+  }
+  main .playground {
+    padding: 16px;
+  }
+  main .caseContext54 {
+    margin: 4px 0;
+  }
+  main .labPick {
+    min-height: 44px;
+  }
+  main .mobilePick button {
+    min-width: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .short55 {
+    display: inline;
+  }
+  .long55 {
+    display: none;
+  }
+  main #contact .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  main #contact .actions a {
+    width: 100%;
+    min-height: 48px;
+    font-size: 14px;
+    white-space: normal;
+    padding: 8px 4px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  main #contact .actions .gold {
+    grid-column: 1/-1;
+  }
+  main #contact .actions a:last-child svg {
+    display: none;
+  }
+  main .work details[name="jobs"] {
+    padding-left: 14px;
+  }
+  main .proof55 {
+    padding: 12px;
+  }
+  main .labGrid .mobilePick {
+    gap: 6px;
+  }
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  main .cases {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  main .cases .case {
+    padding: 12px;
+  }
+  main .playground .split {
+    gap: 12px;
+  }
+  main section {
+    padding-block: 24px;
+  }
+}
+@media (min-width: 961px) {
+  main .brief .metrics.panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 961px), (max-width: 720px) {
+  main .brief .metrics button:nth-child(4) {
+    grid-column: 1/-1;
+    flex-direction: row;
+    align-items: center;
+    background: transparent;
+    border: none;
+    padding-block: 4px;
+  }
+  main .metrics button:nth-child(4) span {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  main .metrics button:nth-child(4) em {
+    padding-top: 0;
+    margin: 0 0 0 auto;
+  }
+}
+@media (max-width: 720px) {
+  main .brief .metrics.panel {
+    grid-template-columns: 1fr;
+  }
+  main .brief .metrics button:nth-child(n) {
+    flex-direction: row;
+    gap: 12px;
+    align-items: start;
+  }
+  main .brief .metrics button:nth-child(n) span {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  main .brief .metrics button:nth-child(n) em {
+    margin: 0;
+    padding: 0;
+  }
+}
+main .brief .metrics button:nth-child(n) small {
+  display: block;
+}
+@media (max-width: 720px) {
+  main .brief .metrics button:nth-child(n) svg {
+    display: block;
+  }
+  main .brief .metrics button:nth-child(n) span {
+    gap: 5px;
+  }
+}
+.quick55,
+.timing55 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+main .quick55 button.link {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  justify-content: center;
+  background: var(--raised54);
+  overflow-wrap: anywhere;
+}
+.timing55 i {
+  display: block;
+  height: 8px;
+  background: var(--gold);
+  border-radius: 4px;
+  margin: 8px 0;
+}
+.timing55 div:last-child i {
+  background: var(--blue);
+}
+.plan55 summary {
+  color: var(--blue);
+  font-weight: 650;
+  cursor: pointer;
+}
+#evidence55 {
+  scroll-margin-top: 100px;
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  main #skills .skills-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  main #skills .switch {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  main #skills .switch button {
+    font-size: 14px;
+    flex: auto;
+    min-width: 0;
+    padding: 7px;
+  }
+  main #skills .spoken {
+    padding: 16px;
+  }
+  main #contact .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  main #contact .actions a {
+    font-size: 14px;
+    white-space: normal;
+    padding: 9px;
+  }
+}
+@media (max-width: 720px) {
+  main .quick55 button.link {
+    font-size: 14px;
+    padding: 8px;
+  }
+  main .timing55 {
+    font-size: 14px;
+  }
+  main .brief .metrics button:nth-child(n) {
+    display: flex;
+  }
+}
+main .brief .metrics button:nth-child(n) em {
+  align-self: flex-start;
+}
+@media (max-width: 720px) {
+  main .brief .metrics button:nth-child(n) em {
+    font-size: 14px;
+  }
+}

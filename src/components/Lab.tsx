@@ -1287,9 +1287,16 @@ export function Lab({
             value={i}
             onChange={(e) => choose(+e.target.value)}
           >
-            {labs.map((x, n) => (
+            {labs.map((_, n) => (
               <option key={n} value={n}>
-                0{n + 1}/04 · {x.title}
+                {
+                  [
+                    "Laravel Testing",
+                    "k6 Performance",
+                    "Invoice OCR",
+                    "Interpreter",
+                  ][n]
+                }
               </option>
             ))}
           </select>

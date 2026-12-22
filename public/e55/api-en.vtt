@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.017 --> 00:00:05.599
+400 · Stop immediately
+
+00:00:05.599 --> 00:00:12.774
+Three retries exhausted. No write.
+
+00:00:12.774 --> 00:00:18.724
+Retry 2 succeeds. Upsert the property.
+
+00:00:18.725 --> 00:00:23.781
+Replay the same key. Still one property.

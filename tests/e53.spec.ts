@@ -76,7 +76,7 @@ test("failed measurement can be retried without losing the simulation", async ({
 }) => {
   await page.route("**/benchmark.json", (route) => route.abort());
   await page.goto(
-    "/porfolio/?view=engineer&lang=en&case=sql&step=6#simulation",
+    "/porfolio/?view=engineer&lang=en&case=sql&query=date&step=6#simulation",
   );
   const retry = page.getByRole("button", { name: /Benchmark unavailable/ });
   await expect(retry).toBeVisible();

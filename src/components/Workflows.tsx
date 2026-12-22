@@ -35,8 +35,15 @@ export function Workflow({
     if (!testing) url.hash = "experience";
     history.replaceState(history.state, "", url);
   }
-  const [rollback, reverse] = useState(false);
-  const [ran, run] = useState(false);
+  const params = new URLSearchParams(location.search);
+  function flag(key: string, val: string, on: boolean) {
+    const url = new URL(location.href);
+    if (on) url.searchParams.set(key, val);
+    else url.searchParams.delete(key);
+    history.replaceState(history.state, "", url);
+  }
+  const [rollback, reverse] = useState(params.get("direction") === "down");
+  const [ran, run] = useState(params.get("verify") === "1");
   const rule = t(
     "One review per employee per cycle.",
     "社員1人につき各期1件の評価。",
@@ -139,27 +146,53 @@ export function Workflow({
           )}
           {testing && n === 4 && <pre>php artisan test</pre>}
           {!testing && n === 1 && (
-            <pre>
-              {
-                "employees [PK id]\n   1 ↓ N\nreviews [PK id, FK employee_id, cycle_id, score]\nUNIQUE (employee_id, cycle_id)"
-              }
-            </pre>
+            <div className="flow55">
+              <b>employees · PK id</b>
+              <b>
+                1 → N evaluations
+                <br />
+                FK employee_id
+                <br />
+                FK cycle_id
+              </b>
+              <b>N → 1 cycles · PK id</b>
+            </div>
           )}
           {!testing && n === 2 && (
             <>
               <pre>
-                {"Schema::table('reviews', function (Blueprint $table) {\n  $table->" +
+                {"Schema::table('evaluations', function (Blueprint $table) {\n  $table->" +
                   (rollback ? "dropUnique" : "unique") +
-                  "(['employee_id', 'cycle_id']);\n});"}
+                  (rollback
+                    ? "('uq_employee_cycle');"
+                    : "(['employee_id','cycle_id'], 'uq_employee_cycle');") +
+                  "\n});"}
               </pre>
-              <button onClick={() => reverse(!rollback)}>
+              <p>
+                {t(
+                  "Check for duplicates before adding UNIQUE. Separate indexes keep both foreign keys valid on rollback.",
+                  "重複を確認後に UNIQUE を追加。個別の索引で外部キーを維持します。",
+                  "Kiểm tra trùng trước khi thêm UNIQUE. Index riêng giữ hai khóa ngoại khi rollback.",
+                )}
+              </p>
+              <button
+                onClick={() => {
+                  flag("direction", "down", !rollback);
+                  reverse(!rollback);
+                }}
+              >
                 {rollback ? "↑ Migration" : "↓ Rollback"}
               </button>
             </>
           )}
           {!testing && n === 3 && (
             <>
-              <button onClick={() => run(!ran)}>
+              <button
+                onClick={() => {
+                  flag("verify", "1", !ran);
+                  run(!ran);
+                }}
+              >
                 {ran
                   ? t("Reset", "リセット", "Đặt lại")
                   : t("Check sample", "サンプル検証", "Kiểm tra mẫu")}
