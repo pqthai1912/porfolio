@@ -540,6 +540,19 @@ function Meeting({ t }: DemoProps) {
   }
   return (
     <>
+      <small aria-live="polite">
+        {jp
+          ? t(
+              "Sample audio · synthesized Japanese voices",
+              "サンプル音声 · 日本語の合成音声",
+              "Âm thanh mẫu · giọng Nhật tổng hợp",
+            )
+          : t(
+              "Sample audio · English conversation",
+              "サンプル音声 · 英語の会話",
+              "Âm thanh mẫu · hội thoại tiếng Anh",
+            )}
+      </small>
       <div className="section-bar">
         <b>{t("Source audio", "原音", "Âm thanh nguồn")}</b>
         <div className="switch">
@@ -1082,18 +1095,7 @@ function Project({ i, t }: Section) {
       </div>
       <div className="demo">
         {tab === 0 ? (
-          <>
-            {i === 3 && (
-              <small>
-                {t(
-                  "Sample audio · synthesized Japanese voices",
-                  "日本語は合成音声",
-                  "Âm thanh mẫu · giọng Nhật tổng hợp",
-                )}
-              </small>
-            )}
-            <Demo t={t} />
-          </>
+          <Demo t={t} />
         ) : tab === 1 ? (
           <Architecture i={i} t={t} />
         ) : tab === 2 ? (

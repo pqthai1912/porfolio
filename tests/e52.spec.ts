@@ -225,6 +225,31 @@ for (const lang of ["en", "ja", "vi"]) {
     }
   });
 }
+test("interpreter labels match the audio on direct load and switching", async ({
+  page,
+}) => {
+  for (const [lang, en, ja] of [
+    ["en", "English conversation", "synthesized Japanese voices"],
+    ["ja", "英語の会話", "日本語の合成音声"],
+    ["vi", "hội thoại tiếng Anh", "giọng Nhật tổng hợp"],
+  ]) {
+    await page.goto(
+      url + "?view=engineer&project=interpreter&track=ja&lang=" + lang + "#lab",
+    );
+    const demo = page.locator("#lab-3 .demo");
+    const label = demo.locator('small[aria-live="polite"]');
+    await expect(label).toContainText(ja);
+    for (const jp of [false, true]) {
+      await demo.locator(".switch button").nth(Number(jp)).click();
+      await expect(label).toContainText(jp ? ja : en);
+      await expect(demo.locator("audio")).toHaveAttribute(
+        "src",
+        jp ? /sample-ja\.wav$/ : /sample\.wav$/,
+      );
+    }
+  }
+});
+
 test("five bilingual cues, end of playback and tab teardown", async ({
   page,
 }) => {
