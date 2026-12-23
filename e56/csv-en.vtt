@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+Invalid date at row 32,014. Roll back the file.
+
+00:00:06.000 --> 00:00:12.000
+Commit 59 independent batches. Skip batch 33.
+
+00:00:12.000 --> 00:00:18.000
+Correct the date. Add the missing 1,000 rows.
+
+00:00:18.000 --> 00:00:24.000
+Same file digest. No additional rows.

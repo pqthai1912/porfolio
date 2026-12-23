@@ -1,0 +1,105 @@
+[
+  {
+    "cmd": "php artisan lab:import 60000 32014 all --fresh",
+    "at": 0,
+    "labels": [
+      "Invalid date at row 32,014. Roll back the file.",
+      "32,014行目の日付エラーで全件取消。",
+      "Sai ngày ở dòng 32.014. Hoàn tác toàn bộ."
+    ],
+    "result": {
+      "saved": 0,
+      "errors": [
+        32014
+      ],
+      "phases": {
+        "hash": 11.6907,
+        "read": 48.515100000003976,
+        "validate": 51.846599999995945,
+        "lookup": 231.57859999999997,
+        "write": 1941.0437000000004,
+        "commit": 0
+      },
+      "digest": "2f6981b468fa9a2cde685586941cff4525ab95645242e3dc121147af89423bd4",
+      "ms": 3503.1129,
+      "peak": 34,
+      "count": 0,
+      "rows": 60000,
+      "rowsPerSec": 0
+    }
+  },
+  {
+    "cmd": "php artisan lab:import 60000 32014 batch --fresh",
+    "at": 6,
+    "labels": [
+      "Commit 59 independent batches. Skip batch 33.",
+      "33番以外の59バッチを保存。",
+      "Lưu 59 lô độc lập, bỏ qua lô 33."
+    ],
+    "result": {
+      "saved": 59000,
+      "errors": [
+        32014
+      ],
+      "phases": {
+        "hash": 9.1968,
+        "read": 87.1832999999927,
+        "validate": 80.26479999995489,
+        "lookup": 387.17970000000014,
+        "write": 2656.1343,
+        "commit": 965.9837999999999
+      },
+      "digest": "2f6981b468fa9a2cde685586941cff4525ab95645242e3dc121147af89423bd4",
+      "ms": 4186.2099,
+      "peak": 36,
+      "count": 59000,
+      "rows": 60000,
+      "rowsPerSec": 14094
+    }
+  },
+  {
+    "cmd": "php artisan lab:import 60000 0 batch",
+    "at": 12,
+    "labels": [
+      "Correct the date. Add the missing 1,000 rows.",
+      "日付を修正。残り1,000件を追加。",
+      "Sửa ngày và nạp 1.000 dòng còn thiếu."
+    ],
+    "result": {
+      "saved": 1000,
+      "errors": [],
+      "phases": {
+        "hash": 7.01,
+        "read": 72.83600000000233,
+        "validate": 82.93779999995381,
+        "lookup": 416.5872,
+        "write": 46.701200000000014,
+        "commit": 17.186299999999996
+      },
+      "digest": "649feeae1aabf883bd1c0717a37201ed8775d2c920ff2e2b8df2755568e8fbf9",
+      "ms": 644.0077,
+      "peak": 30,
+      "count": 60000,
+      "rows": 60000,
+      "rowsPerSec": 1553
+    }
+  },
+  {
+    "cmd": "php artisan lab:import 60000 0 batch",
+    "at": 18,
+    "labels": [
+      "Same file digest. No additional rows.",
+      "同じファイル。追加は0件。",
+      "Cùng nội dung tệp. Không thêm dòng nào."
+    ],
+    "result": {
+      "saved": 0,
+      "errors": [],
+      "ms": 5.4377,
+      "peak": 26,
+      "count": 60000,
+      "rows": 60000,
+      "rowsPerSec": 0
+    }
+  }
+]
