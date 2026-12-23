@@ -114,7 +114,9 @@ test("sharing, paused steps, duplicate delivery and manual recovery", async ({
   await expect(panel.locator(".queue > h3")).toContainText("164 / 237 · 69%");
   await panel.getByText("Retry job").click();
   await expect(panel.locator("output")).toContainText("PASS");
-  await panel.getByText("Duplicate job").click();
+  await panel
+    .getByRole("button", { name: "Duplicate job", exact: true })
+    .click();
   await expect(panel.locator("output")).toContainText(
     "Files 1 · Notifications 1 · Duplicate ignored",
   );
@@ -153,7 +155,7 @@ for (const lang of ["en", "ja", "vi"]) {
       await page.locator(".playback button").nth(3).click();
       const primary = page.locator(".playback .gold");
       const progress = page.locator("#simulation progress");
-      const tick = id === "queue" || id==="csv" ? 64 : 276;
+      const tick = id === "queue" || id === "csv" ? 64 : 276;
       await primary.click();
       await page.clock.runFor(tick);
       await expect(primary).toHaveText(

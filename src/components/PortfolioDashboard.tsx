@@ -31,6 +31,7 @@ import "./E52.css";
 import "./E53.css";
 import "./E54.css";
 import "./E55.css";
+import "./E56.css";
 
 const params = new URLSearchParams(location.search);
 const portrait = "a";
@@ -117,7 +118,13 @@ export default function PortfolioDashboard() {
         if (el instanceof HTMLDetailsElement) el.open = true;
         if (!el.matches("button,a,input,select")) el.tabIndex = -1;
         el.focus({ preventScroll: true });
-        (el.closest("#lab") ?? el).scrollIntoView({
+        const landing =
+          target === "simulation" &&
+          !new URLSearchParams(location.search).has("pane") &&
+          window.innerHeight < 720
+            ? document.getElementById("run56")
+            : null;
+        (landing ?? el.closest("#lab") ?? el).scrollIntoView({
           behavior: "instant",
           block: "start",
         });
@@ -319,7 +326,7 @@ export default function PortfolioDashboard() {
     "Phan Quang Thai · " + role,
   ]);
   const intro = t(
-    "3+ years building enterprise applications with Laravel, CakePHP and Vue.js, with hands-on experience in API integration, database optimization and automated testing.",
+    "3+ years building enterprise applications with Laravel, CakePHP and Vue.js. Experienced in API integration, SQL optimization and automated testing.",
     "PHPを中心とした業務システム開発を3年以上経験。Laravel・CakePHP・Vue.jsを使用し、API連携、DB最適化、自動テストを担当。",
     "Hơn 3 năm xây dựng ứng dụng doanh nghiệp với Laravel, CakePHP và Vue.js, tích hợp API, tối ưu cơ sở dữ liệu và kiểm thử tự động.",
   );
@@ -407,23 +414,31 @@ export default function PortfolioDashboard() {
     else url.searchParams.set("case", caseIds[i]);
     for (const key of [...url.searchParams.keys()])
       if (!["case", "lang", "view"].includes(key)) url.searchParams.delete(key);
-    if (proof) url.searchParams.set("proof", String(proof));
+    if (proof !== undefined) {
+      url.searchParams.set("proof", String(proof));
+      url.searchParams.set("pane", "evidence");
+    }
     if (i === 0) url.searchParams.set("query", "latest");
-    url.hash = i === null ? "projects" : "simulation";
+    url.hash =
+      i === null
+        ? "projects"
+        : proof !== undefined
+          ? "evidence55"
+          : "simulation";
     history.pushState({ returnTo: history.state?.fromCard }, "", url);
     if (i === null) {
       setSelected(null);
       return;
     }
     if (selected === i) {
-      destination.current = proof ? "evidence55" : "simulation";
+      destination.current = proof !== undefined ? "evidence55" : "simulation";
       setRouteKey((k) => k + 1);
     }
     setLab(null);
     setSelected(i);
     requestAnimationFrame(() => {
       const target = document.getElementById(
-        proof ? "evidence55" : "simulation",
+        proof !== undefined ? "evidence55" : "simulation",
       );
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "start" });
@@ -513,10 +528,10 @@ export default function PortfolioDashboard() {
           <a
             className="logo"
             href="#home"
-            aria-label="PQ · Phan Quang Thai"
+            aria-label="PT · Phan Quang Thai"
             onClick={() => setMenu(false)}
           >
-            PQ
+            PT
           </a>
           {menu && (
             <div
@@ -680,9 +695,9 @@ export default function PortfolioDashboard() {
                     <span className="long55">{intro}</span>
                     <span className="short55">
                       {t(
-                        "3+ years in PHP full-stack development, API integration, SQL optimization and automated testing.",
-                        "PHPフルスタック開発歴3年以上。API連携、SQL最適化、自動テストを担当。",
-                        "Hơn 3 năm làm PHP full-stack, tích hợp API, tối ưu SQL và kiểm thử tự động.",
+                        "3+ years building web applications with Laravel, CakePHP and Vue.js.",
+                        "Laravel・CakePHP・Vue.jsでのWeb開発経験3年以上。",
+                        "Hơn 3 năm xây dựng ứng dụng web với Laravel, CakePHP và Vue.js.",
                       )}
                     </span>
                   </>

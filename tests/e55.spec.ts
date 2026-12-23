@@ -60,7 +60,7 @@ test("recorded invalid-date case, migration link and real coverage", async ({
   await expect(page.locator("#evidence55")).toContainText("39 assertions");
   await expect(page.locator("#evidence55 a[target=_blank]")).toHaveAttribute(
     "href",
-    "https://github.com/pqthai1912/laravel-data-workflows",
+    "https://github.com/pqthai1912/laravel-data-workflows/tree/6ae2d235837c8e46c5cceff55fabdd578f41f4b5",
   );
   await page.locator("#schema-link55").click();
   await expect(page.locator(".schema54 .flow55")).toBeVisible();

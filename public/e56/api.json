@@ -1,0 +1,86 @@
+[
+  {
+    "cmd": "php artisan lab:sync bad",
+    "at": 0,
+    "labels": [
+      "400 · Stop immediately",
+      "400 · 再試行せず終了",
+      "400 · Dừng ngay"
+    ],
+    "result": {
+      "statuses": [
+        400
+      ],
+      "delays": [],
+      "reason": "http_400",
+      "ok": false,
+      "properties": 0
+    }
+  },
+  {
+    "cmd": "php artisan lab:sync exhaust",
+    "at": 6,
+    "labels": [
+      "Three retries exhausted. No write.",
+      "3回再試行して終了。書き込みなし。",
+      "Hết ba lần thử lại. Không ghi dữ liệu."
+    ],
+    "result": {
+      "statuses": [
+        503,
+        429,
+        "timeout",
+        503
+      ],
+      "delays": [
+        50,
+        1000,
+        200
+      ],
+      "reason": "exhausted",
+      "ok": false,
+      "properties": 0
+    }
+  },
+  {
+    "cmd": "php artisan lab:sync recover",
+    "at": 12,
+    "labels": [
+      "Retry 2 succeeds. Upsert the property.",
+      "再試行2回目で成功。物件を保存。",
+      "Thành công khi thử lại lần hai. Lưu dữ liệu."
+    ],
+    "result": {
+      "statuses": [
+        503,
+        429,
+        200
+      ],
+      "delays": [
+        50,
+        1000
+      ],
+      "reason": "upsert",
+      "ok": true,
+      "properties": 1
+    }
+  },
+  {
+    "cmd": "php artisan lab:sync first",
+    "at": 18,
+    "labels": [
+      "Replay the same key. Still one property.",
+      "同じキーで再送。物件は1件。",
+      "Gửi lại cùng khóa. Vẫn chỉ có một bản ghi."
+    ],
+    "result": {
+      "statuses": [
+        200
+      ],
+      "delays": [],
+      "reason": "upsert",
+      "ok": true,
+      "properties": 1
+    }
+  }
+]

@@ -37,8 +37,16 @@ export function config(q: URLSearchParams): Config {
     query: pick("query", ["latest", "date"]),
     sample: pick("sample", ["ties", "empty"]),
     rows: +pick("rows", ["60000", "50000", "70000"]),
-    policy: pick("policy", ["all", "batch"]),
-    error: pick("error", ["middle", "first", "last", "none", "date"]),
+    policy: pick(
+      "policy",
+      q.has("step") || q.has("error") ? ["all", "batch"] : ["batch", "all"],
+    ),
+    error: pick(
+      "error",
+      q.has("step") || q.has("policy")
+        ? ["middle", "first", "last", "none", "date"]
+        : ["date", "middle", "first", "last", "none"],
+    ),
     outcome: pick("outcome", ["exhaust", "recover", "first", "bad"]),
     repeat: pick("repeat", ["0", "1"]),
     speed: +pick("speed", ["1", "0.5", "2"]),

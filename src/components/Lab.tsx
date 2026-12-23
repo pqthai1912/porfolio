@@ -159,7 +159,8 @@ function Training({ t }: DemoProps) {
                   commits[0] +
                   "/src/tests/Feature/" +
                   (i ? "Movie" : "Auth") +
-                  "ApiTest.php"
+                  "ApiTest.php#L" +
+                  [11, 21, 31, 40][i]
                 }
               >
                 <code>{name} ↗</code>
@@ -186,6 +187,7 @@ const servers = ["Node.js", "Laravel Apache", "artisan serve"],
     [0.95, 342.45, 1584.01],
   ];
 function Benchmark({ t }: DemoProps) {
+  const [compare, setCompare] = useState([0, 1]);
   const metrics = ["rps", "p95", "p99"];
   const [metric, set] = useState(() =>
       option("metric") === "p99" ? 2 : option("metric") === "rps" ? 0 : 1,
@@ -238,6 +240,63 @@ function Benchmark({ t }: DemoProps) {
       ) : (
         <>
           <p>02-load · Windows · 21/11/2026 · 30 s ↑ · 3 min · 30 s ↓</p>
+          <details className="inset56">
+            <summary>
+              {t(
+                "Compare two servers",
+                "2サーバーを比較",
+                "So sánh hai máy chủ",
+              )}
+            </summary>
+            <div className="controls">
+              {compare.map((v, j) => (
+                <label key={j}>
+                  {j ? "B" : "A"}{" "}
+                  <select
+                    value={v}
+                    onChange={(ev) => {
+                      const next = [...compare];
+                      next[j] = Number(ev.target.value);
+                      setCompare(next);
+                    }}
+                  >
+                    {servers.map((name, k) => (
+                      <option
+                        key={name}
+                        value={k}
+                        disabled={compare[1 - j] === k}
+                      >
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>02-load</th>
+                  <th>A</th>
+                  <th>B</th>
+                </tr>
+              </thead>
+              <tbody>
+                {values.map((vs, j) => (
+                  <tr key={j}>
+                    <th>{["req/s ↑", "p95 ms ↓", "p99 ms ↓"][j]}</th>
+                    {compare.map((k) => (
+                      <td key={k}>
+                        {vs[k]}{" "}
+                        {j > 0 &&
+                          (vs[k] < (j === 1 ? 300 : 1000) ? "✓ PASS" : "FAIL")}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
           <div className="switch metricTabs">
             {["req/s ↑", "p95 · ms ↓", "p99 · ms ↓"].map((x, i) => (
               <button
@@ -327,12 +386,14 @@ function Invoice({ t }: DemoProps) {
     t("Tax", "税額", "Thuế"),
     t("Total", "合計", "Tổng"),
   ];
+  const [focused, focusField] = useState(1);
   const valid = fields.every((x, i) => x === original[i]);
   const input = (i: number) => (
     <label key={i}>
       {labels[i]} · PDF <b>{original[i]}</b>
       <input
         name={"field" + i}
+        onFocus={() => focusField(i)}
         disabled={status === 2}
         aria-invalid={fields[i] !== original[i]}
         value={fields[i]}
@@ -369,15 +430,33 @@ function Invoice({ t }: DemoProps) {
           Northwind Parts · PDF #000185 ↗
         </a>
       </div>
-      <div className="paper">
+      <div className="controls wide">
+        {[
+          "PDF",
+          t("Data", "データ", "Dữ liệu"),
+          t("History", "履歴", "Lịch sử"),
+        ].map((name, i) => (
+          <button
+            key={i}
+            onClick={() => {
+              const target = document.getElementById("invoice56-" + i);
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView({ block: "center" });
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div id="invoice56-0" tabIndex={-1} className="paper">
         <h3>Northwind Parts</h3>
         {original.map((x, i) => (
-          <p key={i}>
+          <p key={i} className={i === focused ? "marked56" : ""}>
             {labels[i]} <b>{x}</b>
           </p>
         ))}
       </div>
-      <div>
+      <div id="invoice56-1" tabIndex={-1}>
         <div className="callout">
           {input(1)}
           {fields[1] !== original[1] && (
@@ -427,7 +506,7 @@ function Invoice({ t }: DemoProps) {
           "Trích xuất ban đầu · 000185",
         )}
       </small>
-      <output className="wide">
+      <output id="invoice56-2" tabIndex={-1} className="wide">
         {t("Demo history", "操作履歴", "Lịch sử mô phỏng")} · 000184{" "}
         {status >= 1 && "→ 000185"}{" "}
         {status === 2 && t("→ Approved", "→ 承認済み", "→ Đã duyệt")}
@@ -540,128 +619,134 @@ function Meeting({ t }: DemoProps) {
   }
   return (
     <>
-      <small aria-live="polite">
-        {jp
-          ? t(
-              "Sample audio · synthesized Japanese voices",
-              "サンプル音声 · 日本語の合成音声",
-              "Âm thanh mẫu · giọng Nhật tổng hợp",
-            )
-          : t(
-              "Sample audio · English conversation",
-              "サンプル音声 · 英語の会話",
-              "Âm thanh mẫu · hội thoại tiếng Anh",
-            )}
-      </small>
-      <div className="section-bar">
-        <b>{t("Source audio", "原音", "Âm thanh nguồn")}</b>
-        <div className="switch">
-          {["EN", "JP"].map((x, i) => (
-            <button
-              key={x}
-              aria-pressed={jp === !!i}
-              onClick={() => switchTrack(!!i)}
-            >
-              {x}
-            </button>
-          ))}
-        </div>
-      </div>
-      <small>
-        → {t("Vietnamese translation", "ベトナム語訳", "Bản dịch tiếng Việt")}
-      </small>
-      <div aria-hidden="true" className="wave">
-        {peaks.map((v, i) => (
-          <i
-            key={i}
-            style={{
-              height: v + "%",
-              background:
-                i / peaks.length < time / 25.765
-                  ? "var(--gold)"
-                  : "var(--blue)",
+      <div className="meeting56">
+        <div>
+          <small aria-live="polite">
+            {jp
+              ? t(
+                  "Sample audio · synthesized Japanese voices",
+                  "サンプル音声 · 日本語の合成音声",
+                  "Âm thanh mẫu · giọng Nhật tổng hợp",
+                )
+              : t(
+                  "Sample audio · English conversation",
+                  "サンプル音声 · 英語の会話",
+                  "Âm thanh mẫu · hội thoại tiếng Anh",
+                )}
+          </small>
+          <div className="section-bar">
+            <b>{t("Source audio", "原音", "Âm thanh nguồn")}</b>
+            <div className="switch">
+              {["EN", "JP"].map((x, i) => (
+                <button
+                  key={x}
+                  aria-pressed={jp === !!i}
+                  onClick={() => switchTrack(!!i)}
+                >
+                  {x}
+                </button>
+              ))}
+            </div>
+          </div>
+          <small>
+            →{" "}
+            {t("Vietnamese translation", "ベトナム語訳", "Bản dịch tiếng Việt")}
+          </small>
+          <div aria-hidden="true" className="wave">
+            {peaks.map((v, i) => (
+              <i
+                key={i}
+                style={{
+                  height: v + "%",
+                  background:
+                    i / peaks.length < time / 25.765
+                      ? "var(--gold)"
+                      : "var(--blue)",
+                }}
+              />
+            ))}
+          </div>
+          <audio
+            key={jp ? "ja" : "en"}
+            ref={player}
+            controls
+            preload="metadata"
+            onError={() => fail(true)}
+            src={media + (jp ? "sample-ja.wav" : "sample.wav")}
+            onLoadedMetadata={({ currentTarget }) => {
+              if (pending.current !== null) {
+                currentTarget.currentTime = pending.current;
+                pending.current = null;
+              }
+              if (resume.current) {
+                resume.current = false;
+                void currentTarget.play().catch(() => {});
+              }
+            }}
+            onTimeUpdate={(e) => {
+              if (pending.current === null) seek(e.currentTarget.currentTime);
             }}
           />
-        ))}
-      </div>
-      <audio
-        key={jp ? "ja" : "en"}
-        ref={player}
-        controls
-        preload="metadata"
-        onError={() => fail(true)}
-        src={media + (jp ? "sample-ja.wav" : "sample.wav")}
-        onLoadedMetadata={({ currentTarget }) => {
-          if (pending.current !== null) {
-            currentTarget.currentTime = pending.current;
-            pending.current = null;
-          }
-          if (resume.current) {
-            resume.current = false;
-            void currentTarget.play().catch(() => {});
-          }
-        }}
-        onTimeUpdate={(e) => {
-          if (pending.current === null) seek(e.currentTarget.currentTime);
-        }}
-      />
-      {audioError && (
-        <p role="alert">
-          {t(
-            "Audio unavailable. Retry the line.",
-            "音声を再試行してください。",
-            "Không tải được âm thanh. Hãy thử phát lại câu.",
+          {audioError && (
+            <p role="alert">
+              {t(
+                "Audio unavailable. Retry the line.",
+                "音声を再試行してください。",
+                "Không tải được âm thanh. Hãy thử phát lại câu.",
+              )}
+            </p>
           )}
-        </p>
-      )}
-      <div className="callout currentLine" aria-live="polite">
-        <div className="section-bar">
-          <b className={active % 2 ? "accent" : "speaker"}>
-            {lines[active][1]} · {lines[active][0]}s
-          </b>
-          <button className="link" onClick={() => playLine(active)}>
-            ↻ {t("Replay line", "もう一度", "Nghe lại")}
-          </button>
-        </div>
-        <h3 lang={jp ? "ja" : "en"}>{lines[active][jp ? 3 : 2]}</h3>
-        <p lang="vi">{lines[active][4]}</p>
-      </div>
-      <div className="section-bar">
-        <button
-          className="link"
-          disabled={!active}
-          onClick={() => playLine(active - 1)}
-        >
-          ‹ {t("Previous", "前へ", "Trước")}
-        </button>
-        <button
-          className="link"
-          disabled={active === 4}
-          onClick={() => playLine(active + 1)}
-        >
-          {t("Next", "次へ", "Tiếp")} ›
-        </button>
-      </div>
-      <details className="transcript">
-        <summary>
-          {t("Transcript", "文字起こし", "Hội thoại")} · {active + 1}/5
-        </summary>
-        <div className="cues">
-          {lines.map(([start, speaker, en, ja, vi], i) => (
-            <button
-              key={start}
-              aria-pressed={i === active}
-              onClick={() => playLine(i)}
-            >
-              <b className={i % 2 ? "accent" : "speaker"}>
-                {speaker} · {start}s
+          <div className="callout currentLine" aria-live="polite">
+            <div className="section-bar">
+              <b className={active % 2 ? "accent" : "speaker"}>
+                {lines[active][1]} · {lines[active][0]}s
               </b>
-              <span lang={jp ? "ja" : "en"}>{jp ? ja : en}</span>
-              <small lang="vi">{vi}</small>
+              <button className="link" onClick={() => playLine(active)}>
+                ↻ {t("Replay line", "もう一度", "Nghe lại")}
+              </button>
+            </div>
+            <h3 lang={jp ? "ja" : "en"}>{lines[active][jp ? 3 : 2]}</h3>
+            <p lang="vi">{lines[active][4]}</p>
+          </div>
+          <div className="section-bar">
+            <button
+              className="link"
+              disabled={!active}
+              onClick={() => playLine(active - 1)}
+            >
+              ‹ {t("Previous", "前へ", "Trước")}
             </button>
-          ))}
+            <button
+              className="link"
+              disabled={active === 4}
+              onClick={() => playLine(active + 1)}
+            >
+              {t("Next", "次へ", "Tiếp")} ›
+            </button>
+          </div>
         </div>
-      </details>
+        <details className="transcript">
+          <summary>
+            {t("Transcript", "文字起こし", "Hội thoại")} · {active + 1}/5
+          </summary>
+          <div className="cues">
+            {lines.map(([start, speaker, en, ja, vi], i) => (
+              <button
+                key={start}
+                aria-pressed={i === active}
+                onClick={() => playLine(i)}
+                title={t("Play line", "再生", "Phát câu") + " " + (i + 1)}
+              >
+                <b className={i % 2 ? "accent" : "speaker"}>
+                  <FiPlay /> {speaker} · {start}s
+                </b>
+                <span lang={jp ? "ja" : "en"}>{jp ? ja : en}</span>
+                <small lang="vi">{vi}</small>
+              </button>
+            ))}
+          </div>
+        </details>
+      </div>
     </>
   );
 }
@@ -1174,11 +1259,13 @@ function Project({ i, t }: Section) {
   );
 }
 export function Lab({
+  openCase,
   t,
   active,
   engineer,
   choose,
 }: DemoProps & {
+  openCase: (index: number, proof?: number) => void;
   engineer: boolean;
   active: number | null;
   choose: (n: number) => void;
@@ -1212,6 +1299,70 @@ export function Lab({
             {t("Open Lab", "ラボを開く", "Mở Lab")} ↗
           </button>
         </div>
+        {!engineer && (
+          <article className="feature56 panel">
+            <div>
+              <small>
+                {t(
+                  "Featured project · Independent lab",
+                  "注目の個人開発・独立検証",
+                  "Dự án nổi bật · Thử nghiệm độc lập",
+                )}
+              </small>
+              <h3>Laravel Data Workflows</h3>
+              <p>
+                {t(
+                  "Recover from invalid CSV rows and transient API failures without duplicating records.",
+                  "CSVの不正行や一時的なAPI障害から重複登録を防ぎながら復旧。",
+                  "Khôi phục sau lỗi CSV và lỗi API tạm thời mà không tạo bản ghi trùng.",
+                )}
+              </p>
+              <p className="tech56">Laravel 12 · MySQL · PHPUnit · Xdebug</p>
+              <div className="controls">
+                <button id="csv56" className="gold" onClick={() => openCase(3)}>
+                  {t("Explore CSV", "CSVを見る", "Mở CSV")} →
+                </button>
+                <button id="api56" onClick={() => openCase(4)}>
+                  API →
+                </button>
+                <a
+                  className="link"
+                  href="https://github.com/pqthai1912/laravel-data-workflows/tree/6ae2d235837c8e46c5cceff55fabdd578f41f4b5"
+                >
+                  GitHub ↗
+                </a>
+              </div>
+            </div>
+            <div className="inset56">
+              <small>
+                {t(
+                  "Largest import tested",
+                  "最大取込件数",
+                  "Lần nhập lớn nhất",
+                )}
+              </small>
+              <h3 className="accent">70,000 {t("rows", "件", "dòng")}</h3>
+              <p>
+                {t("Up to 3 retries", "最大3回再試行", "Tối đa 3 lần thử lại")}{" "}
+                · {t("16 workflow tests","業務テスト16件","16 test nghiệp vụ")}
+              </p>
+              <div className="controls">
+                {["Benchmark", "PHPUnit", t("Video", "動画", "Video")].map(
+                  (x, i) => (
+                    <button
+                      className="link"
+                      id={"featured56-" + i}
+                      key={x}
+                      onClick={() => openCase(3, i)}
+                    >
+                      {x} ↗
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+          </article>
+        )}
         <div className={engineer ? "cards53 miniLab" : "cards53"}>
           {labs.map((x, n) => (
             <div className="panel labCard54" key={n}>

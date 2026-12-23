@@ -20,145 +20,214 @@ export function ImportDemo({
   const { done, committed, row } = frames[step];
   const failed = row > 0;
   return (
-    <div className="split data54">
-      <div>
-        <h3>
-          {t(
-            "Import simulator",
-            "取り込みシミュレーション",
-            "Mô phỏng nhập CSV",
-          )}
-        </h3>
-        <small>
-          {t(
-            "Synthetic rows · batches of 1,000",
-            "架空データ・1,000件ずつ",
-            "Dữ liệu giả lập · 1.000 dòng/lô",
-          )}
-        </small>
-        <div className="controls">
-          {[50000, 60000, 70000].map((rows) => (
-            <button
-              key={rows}
-              aria-pressed={rows === c.rows}
-              onClick={() => update({ rows })}
-            >
-              {rows / 1000}k
-            </button>
-          ))}
-        </div>
-        <div className="controls">
-          {["all", "batch"].map((policy, i) => (
-            <button
-              key={policy}
-              aria-pressed={policy === c.policy}
-              onClick={() => update({ policy })}
-            >
-              {i
-                ? t("Independent batches", "独立バッチ", "Lô độc lập")
-                : t("Dependent rows", "依存関係あり", "Dòng phụ thuộc")}
-            </button>
-          ))}
-        </div>
-        <label>
-          {t("Validation scenario", "検証シナリオ", "Kịch bản kiểm tra")}{" "}
-          <select
-            value={c.error}
-            onChange={(e) => update({ error: e.target.value })}
-          >
-            {["first", "middle", "last", "none", "date"].map((v, i) => (
-              <option value={v} key={v}>
-                {
-                  [
-                    t("First row", "先頭", "Dòng đầu"),
-                    t("Batch 42", "バッチ42", "Lô 42"),
-                    t("Last row", "末尾", "Dòng cuối"),
-                    t("No error", "エラーなし", "Không lỗi"),
-                    t(
-                      "Invalid date · 32,014",
-                      "日付エラー · 32,014",
-                      "Sai ngày · 32.014",
-                    ),
-                  ][i]
-                }
-              </option>
-            ))}
-          </select>
-        </label>
+    <>
+      <div className="controls">
+        <button
+          className="link"
+          onClick={() =>
+            update({ policy: "batch", rows: 60000, error: "date" })
+          }
+        >
+          {t("Recorded scenario", "収録シナリオ", "Kịch bản đã quay")} · 60k /
+          32,014
+        </button>
       </div>
-      <div>
-        <h3>
-          {t("Batch", "バッチ", "Lô")} {step} / {total}
-        </h3>
-        <progress
-          aria-label={t("Valid batches", "正常処理", "Lô hợp lệ")}
-          max={total}
-          value={done}
-        />
-        <p>
-          {t("Valid batches", "正常処理", "Lô hợp lệ")} · {done * 1000} /{" "}
-          {c.rows}
-        </p>
-        <output>
-          {t("Saved", "保存済み", "Đã lưu")} · {committed}
-        </output>
-        {failed ? (
-          <div className="callout">
-            <b>
-              {c.policy === "all"
-                ? t("Full rollback", "全件取消", "Hoàn tác toàn bộ")
-                : t("Batch rolled back", "バッチ取消", "Hoàn tác lô lỗi")}
-            </b>
-            <pre>
-              import #074 · {failureBatch(c)} / {total}
-              {"\n"}row {row} ·{" "}
-              {c.error === "date"
-                ? "2026-02-30 · invalid_date"
-                : "score · invalid_integer · N/A → INT"}{" "}
-              · rollback_{c.policy}
-            </pre>
-            {c.error === "date" && c.policy === "batch" && step < total ? (
-              <p>
-                {t(
-                  "Continuing independent batches",
-                  "残りの独立バッチを処理",
-                  "Tiếp tục các lô độc lập",
-                )}
-              </p>
-            ) : (
-              <button onClick={fix}>
-                {c.policy === "all"
-                  ? t("Fix & restart", "修正して再実行", "Sửa và chạy lại")
-                  : c.error === "date"
-                    ? t("Repair batch 33", "バッチ33を修正", "Sửa lô 33")
-                    : t("Fix & resume", "修正して続行", "Sửa và tiếp tục")}
-              </button>
+      <div className="split data54">
+        <div>
+          <h3>
+            {t(
+              "Import simulator",
+              "取り込みシミュレーション",
+              "Mô phỏng nhập CSV",
             )}
+          </h3>
+          <small>
+            {t(
+              "Synthetic rows · batches of 1,000",
+              "架空データ・1,000件ずつ",
+              "Dữ liệu giả lập · 1.000 dòng/lô",
+            )}
+          </small>
+          <div className="controls">
+            {[50000, 60000, 70000].map((rows) => (
+              <button
+                key={rows}
+                aria-pressed={rows === c.rows}
+                onClick={() => update({ rows })}
+              >
+                {rows / 1000}k
+              </button>
+            ))}
           </div>
-        ) : done === total ? (
-          <strong>✓ PASS · {committed}</strong>
-        ) : null}
-        <p>
-          {t(
-            c.error === "date"
-              ? "Final totals · dependent / independent"
-              : "At first error · dependent / independent",
-            c.error === "date"
-              ? "最終結果・全件 / 分割"
-              : "エラー時・全件 / 分割",
-            c.error === "date"
-              ? "Kết quả cuối · phụ thuộc / độc lập"
-              : "Khi lỗi · phụ thuộc / độc lập",
-          )}{" "}
-          {c.error === "none"
-            ? "—"
-            : "0 / " +
-              (c.error === "date"
-                ? c.rows - 1000
-                : (failureBatch(c) - 1) * 1000)}
-        </p>
+          <div className="controls">
+            {["all", "batch"].map((policy, i) => (
+              <button
+                key={policy}
+                aria-pressed={policy === c.policy}
+                onClick={() => update({ policy })}
+              >
+                {i
+                  ? t("Independent batches", "独立バッチ", "Lô độc lập")
+                  : t("Dependent rows", "依存関係あり", "Dòng phụ thuộc")}
+              </button>
+            ))}
+          </div>
+          <label>
+            {t("Validation scenario", "検証シナリオ", "Kịch bản kiểm tra")}{" "}
+            <select
+              value={c.error}
+              onChange={(e) => update({ error: e.target.value })}
+            >
+              {["first", "middle", "last", "none", "date"].map((v, i) => (
+                <option value={v} key={v}>
+                  {
+                    [
+                      t("First row", "先頭", "Dòng đầu"),
+                      t("Batch 42", "バッチ42", "Lô 42"),
+                      t("Last row", "末尾", "Dòng cuối"),
+                      t("No error", "エラーなし", "Không lỗi"),
+                      t(
+                        "Invalid date · 32,014",
+                        "日付エラー · 32,014",
+                        "Sai ngày · 32.014",
+                      ),
+                    ][i]
+                  }
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div>
+          <h3>
+            {t("Batch", "バッチ", "Lô")} {step} / {total}
+          </h3>
+          <div className="batches56" aria-hidden>
+            {Array.from({ length: total }, (_, i) => (
+              <i
+                key={i}
+                className={
+                  failed && i + 1 === failureBatch(c)
+                    ? "rejected"
+                    : i < step
+                      ? "saved"
+                      : ""
+                }
+              />
+            ))}
+          </div>
+          <progress
+            aria-label={t("Valid batches", "正常処理", "Lô hợp lệ")}
+            max={total}
+            value={done}
+          />
+          <p>
+            {t("Valid batches", "正常処理", "Lô hợp lệ")} · {done * 1000} /{" "}
+            {c.rows}
+          </p>
+          <output>
+            {t("Saved", "保存済み", "Đã lưu")} · {committed}
+          </output>
+          {failed ? (
+            <div className="callout">
+              <b>
+                {c.policy === "all"
+                  ? t("Full rollback", "全件取消", "Hoàn tác toàn bộ")
+                  : t("Batch rolled back", "バッチ取消", "Hoàn tác lô lỗi")}
+              </b>
+              <pre>
+                import #074 · {failureBatch(c)} / {total}
+                {"\n"}row {row} ·{" "}
+                {c.error === "date"
+                  ? "2026-02-30 · invalid_date"
+                  : "score · invalid_integer · N/A → INT"}{" "}
+                · rollback_{c.policy}
+              </pre>
+              {c.error === "date" && c.policy === "batch" && step < total ? (
+                <p>
+                  {t(
+                    "Continuing independent batches",
+                    "残りの独立バッチを処理",
+                    "Tiếp tục các lô độc lập",
+                  )}
+                </p>
+              ) : (
+                <button onClick={fix}>
+                  {c.policy === "all"
+                    ? t("Fix & restart", "修正して再実行", "Sửa và chạy lại")
+                    : c.error === "date"
+                      ? t("Repair batch 33", "バッチ33を修正", "Sửa lô 33")
+                      : t("Fix & resume", "修正して続行", "Sửa và tiếp tục")}
+                </button>
+              )}
+            </div>
+          ) : done === total ? (
+            <strong>✓ PASS · {committed}</strong>
+          ) : null}
+          <p>
+            {t(
+              c.error === "date"
+                ? "Final totals · dependent / independent"
+                : "At first error · dependent / independent",
+              c.error === "date"
+                ? "最終結果・全件 / 分割"
+                : "エラー時・全件 / 分割",
+              c.error === "date"
+                ? "Kết quả cuối · phụ thuộc / độc lập"
+                : "Khi lỗi · phụ thuộc / độc lập",
+            )}{" "}
+            {c.error === "none"
+              ? "—"
+              : "0 / " +
+                (c.error === "date"
+                  ? c.rows - 1000
+                  : (failureBatch(c) - 1) * 1000)}
+          </p>
+        </div>
       </div>
-    </div>
+      {c.error === "date" && (
+        <div className="inset56">
+          <h3>
+            {t(
+              "Rows committed by stage",
+              "各段階の保存件数",
+              "Số dòng đã lưu theo giai đoạn",
+            )}
+          </h3>
+          <table>
+            <thead>
+              <tr>
+                <th>{t("Stage", "段階", "Giai đoạn")}</th>
+                <th>{t("Whole file", "全件", "Cả tệp")}</th>
+                <th>{t("By batch", "分割", "Theo lô")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t(
+                "At first error|End of run|After repair|Replay adds",
+                "エラー時|終了時|修正後|再実行の追加",
+                "Khi gặp lỗi|Cuối lượt|Sau sửa|Thêm khi chạy lại",
+              )
+                .split("|")
+                .map((label, i) => (
+                  <tr key={label}>
+                    <td>{label}</td>
+                    <td>{i === 2 ? c.rows : 0}</td>
+                    <td>{[32000, c.rows - 1000, c.rows, 0][i]}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          <small>
+            {t(
+              "Expected counts · Invalid date at row 32,014.",
+              "予測値・32,014行目の日付エラー",
+              "Dự kiến khi ngày sai ở dòng 32.014",
+            )}
+          </small>
+        </div>
+      )}
+    </>
   );
 }
 export function ApiDemo({
@@ -376,6 +445,24 @@ export function Latest({ t, step, c, update }: Props) {
         {step}/3{" "}
         {step === 3 && (ids.every(([a, b]) => a === b) ? "✓ PASS" : "FAIL")}
       </output>
+      <div id="evidence55" tabIndex={-1} className="flow55">
+        <div>
+          <small>
+            {t(
+              "Historical project outcome",
+              "過去の業務実績",
+              "Kết quả dự án trước đây",
+            )}
+          </small>
+          <h3>6,000×</h3>30 min → 0.3 s
+        </div>
+        <div>
+          <small>
+            {t("Independent benchmark", "独立計測", "Benchmark độc lập")}
+          </small>
+          <h3>22.96×</h3>3,627.78 → 158.04 ms
+        </div>
+      </div>
       {failed && (
         <button
           onClick={() => {

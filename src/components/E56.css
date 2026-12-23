@@ -1,0 +1,440 @@
+/* PT monogram and responsive recruiter summary */
+main .brief .metrics.panel {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+main .brief .metrics button:nth-child(n) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  grid-column: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: clamp(14px, 1.6vw, 24px);
+  gap: 14px;
+  min-width: 0;
+}
+main .brief .metrics button:nth-child(n):hover {
+  border-color: var(--gold);
+}
+main .brief .metrics button:nth-child(n) span {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: start;
+  text-align: left;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+  gap: 6px;
+}
+main .brief .metrics button:nth-child(n) em {
+  margin: auto 0 0;
+  padding-top: 8px;
+}
+main .brief .metrics button:nth-child(n) svg {
+  width: 36px;
+  height: 36px;
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  border-radius: 10px;
+  padding: 7px;
+}
+main .logo,
+header .logo {
+  font-weight: 500;
+  letter-spacing: -0.09em;
+}
+main .work summary .tech56,
+main .tech56,
+main .work summary .ba56 {
+  display: block;
+  color: var(--blue);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 10px 0;
+  white-space: normal;
+}
+main .work summary .ba56 {
+  border-left: 2px solid var(--gold);
+  color: var(--text);
+  padding-left: 14px;
+  max-width: 75ch;
+}
+main .work summary > b {
+  flex: 1;
+}
+.steps56 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0;
+  gap: 10px;
+  list-style: none;
+  counter-reset: quality;
+}
+.steps56 li {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  font-weight: 600;
+  counter-increment: quality;
+  overflow-wrap: anywhere;
+}
+.steps56 li:before {
+  content: "0" counter(quality);
+  color: var(--gold);
+  display: block;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+main .feature56 {
+  padding: clamp(16px, 2.5vw, 34px);
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  align-items: center;
+  margin: 16px 0;
+  background: linear-gradient(110deg, var(--panel), var(--raised54));
+  border: 1px solid color-mix(in srgb, var(--blue) 50%, var(--line));
+  border-radius: 18px;
+}
+.feature56 h3 {
+  font-size: clamp(22px, 2vw, 32px);
+  margin: 10px 0;
+}
+.feature56 small {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.feature56 > *,
+.meeting56 > *,
+.proof55 > *,
+.compare56 > * {
+  min-width: 0;
+}
+main .inset56 {
+  padding: clamp(14px, 1.6vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  margin: 16px 0;
+  max-width: 100%;
+  width: 100%;
+}
+main .feature56 .inset56 {
+  margin: 0;
+}
+main .feature56 .controls,
+main .proof55 .controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+main .feature56 a,
+main .feature56 button,
+main .proof55 a,
+main .proof55 button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+}
+main .feature56 button.link,
+main .feature56 a.link {
+  color: var(--blue);
+  padding-inline: 5px;
+}
+main .proof55 .link {
+  padding-inline: 8px;
+}
+main .proof55 video {
+  margin-top: 12px;
+  max-width: 960px;
+}
+main .proof55 pre,
+main .proof55 code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+main .nav56 {
+  display: flex;
+  max-width: 100%;
+  margin: 18px 0;
+  gap: 4px;
+}
+main .nav56 button {
+  min-width: 0;
+  white-space: normal;
+  min-height: 44px;
+}
+main #run56 {
+  scroll-margin-top: 32px;
+}
+main #evidence55 {
+  scroll-margin-top: 34px;
+}
+main .inset56 table,
+main .proof55 table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+main .inset56 :is(td, th),
+main .proof55 :is(td, th) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
+}
+main .batches56 {
+  display: flex;
+  gap: 2px;
+  height: 36px;
+  margin: 12px 0;
+}
+.batches56 i {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--line);
+}
+.batches56 i.saved {
+  background: #41b999;
+}
+.batches56 i.rejected {
+  background: #ef7545;
+}
+main .marked56 {
+  background: #ffe3a3;
+  color: #061423;
+  outline: 2px solid #e4ac40;
+}
+main .meeting56 {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1.18fr 1fr;
+  align-items: start;
+}
+main .meeting56 .transcript {
+  margin: 0;
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+}
+main .meeting56 .cues button[aria-pressed="true"] {
+  border: 1px solid var(--gold);
+  background: var(--raised54);
+}
+main .meeting56 .cues {
+  grid-template-columns: 1fr;
+}
+main .meeting56 audio {
+  width: 100%;
+}
+main .proof55 .track56 {
+  height: 9px;
+  border-radius: 10px;
+  background: var(--line);
+  margin: 6px 0;
+}
+.track56 i {
+  display: block;
+  background: var(--blue);
+  height: 100%;
+  border-radius: 10px;
+}
+.track56 .p95 {
+  background: var(--gold);
+}
+main .proof55 .chapters56 button {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  font-size: 15px;
+  margin-top: 5px;
+}
+main .proof55 .chapters56 button[aria-pressed="true"] {
+  border-color: var(--gold);
+}
+main .proof55 select {
+  max-width: 100%;
+}
+main .proof55 .clip56 {
+  max-height: 68vh;
+}
+main .proof55 .compare56 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  main .brief .metrics.panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps56 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  main .meeting56,
+  main .proof55 .compare56 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 820px) {
+  main .feature56 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+@media (max-width: 720px) {
+  main .brief .metrics.panel {
+    gap: 10px;
+  }
+  main .brief .metrics button:nth-child(n) {
+    padding: 12px;
+    gap: 8px;
+  }
+  main .brief .metrics button:nth-child(n) span {
+    font-size: 15px;
+  }
+  main .brief .metrics button:nth-child(n) b {
+    font-size: clamp(18px, 5vw, 22px);
+    line-height: 1.2;
+  }
+  main .brief .metrics button:nth-child(n) small {
+    font-size: 14px;
+  }
+  .steps56 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main .nav56 button {
+    flex: 1;
+    padding: 6px 3px;
+    font-size: 13px;
+  }
+  main .quick55 button.link {
+    padding: 9px 3px;
+  }
+  main .inset56 :is(td, th),
+  main .proof55 :is(td, th) {
+    padding: 10px 3px;
+    font-size: 13px;
+  }
+  main .inset56 {
+    padding: 12px;
+  }
+  main .playground .proof55 {
+    border-inline: 0;
+    margin-inline: 0;
+    padding: 14px 0;
+  }
+  main .proof55 .controls {
+    gap: 5px;
+  }
+  main .proof55 .controls button {
+    padding: 8px;
+    font-size: 14px;
+  }
+  main .feature56 .controls {
+    gap: 6px;
+  }
+  main .feature56 .controls button {
+    padding: 9px 7px;
+  }
+  main .meeting56 .transcript {
+    padding: 9px;
+  }
+}
+@media (max-width: 355px) {
+  main .brief .metrics.panel {
+    grid-template-columns: 1fr;
+  }
+  .steps56 {
+    grid-template-columns: 1fr;
+  }
+  .steps56 li:before {
+    display: inline;
+    margin-right: 12px;
+  }
+}
+main #experience .work summary .tech56,
+main #experience .work summary .ba56 {
+  text-align: left;
+  max-width: 100%;
+  width: fit-content;
+}
+main #experience .work summary .tech56 {
+  background: var(--raised54);
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+main .feature56 .inset56 .controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+main .feature56 .inset56 .controls button.link {
+  padding: 5px;
+  font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 0;
+  background: transparent;
+}
+main .feature56 small {
+  font-size: 13px;
+}
+main .proof55 .controls label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+main .proof55 .track56 + small {
+  display: block;
+}
+main .proof55 details summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+main .proof55 :is(.link, a) {
+  overflow-wrap: anywhere;
+}
+main .lock56 {
+  max-width: 100%;
+}
+@media (max-width: 720px) {
+  main .playground .proof55 {
+    padding: 14px 10px;
+  }
+  main .proof55 .controls {
+    justify-content: start;
+  }
+  main .feature56 .inset56 .controls button.link {
+    font-size: 13px;
+  }
+  main .proof55 .controls label {
+    width: 100%;
+    justify-content: space-between;
+  }
+  main .proof55 video.clip56 {
+    height: auto;
+    aspect-ratio: 3/4;
+  }
+  main .proof55 .controls button {
+    font-size: 13px;
+    padding: 5px;
+  }
+  main .brief .metrics button:nth-child(n) b {
+    letter-spacing: -0.03em;
+  }
+}
+@media (max-width: 365px) {
+  main .feature56 .inset56 .controls {
+    grid-template-columns: 1fr;
+  }
+}

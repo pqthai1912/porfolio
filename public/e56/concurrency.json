@@ -1,0 +1,48 @@
+{
+    "mysql": "8.3.0",
+    "connections": [
+        14,
+        15
+    ],
+    "utc": "2026-12-23T03:19:17+00:00",
+    "deadlock": {
+        "ms": 27,
+        "errors": {
+            "A": 1213
+        },
+        "beforeRetry": [
+            19,
+            19
+        ],
+        "after": [
+            18,
+            18
+        ]
+    },
+    "ordered": {
+        "ms": 2.54,
+        "errors": [],
+        "beforeRetry": [
+            18,
+            18
+        ],
+        "after": [
+            18,
+            18
+        ]
+    },
+    "timeout": {
+        "ms": 1016.2,
+        "errors": {
+            "B": 1205
+        },
+        "beforeRetry": [
+            19,
+            19
+        ],
+        "after": [
+            18,
+            18
+        ]
+    }
+}

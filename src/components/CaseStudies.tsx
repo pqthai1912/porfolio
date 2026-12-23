@@ -12,7 +12,8 @@ import {
 } from "./simulation";
 
 import { Measurement } from "./Measurement";
-import { Evidence55 } from "./Evidence55";
+import { LockLab, Delivery, CaseNav } from "./Extras56";
+import { Evidence56 } from "./Evidence56";
 import { ImportDemo, ApiDemo, Latest } from "./DataCases";
 import { extraCases, stepsFor, tradeoffs } from "./dataModels";
 const sqlRows = compareDay();
@@ -81,7 +82,9 @@ function SQL({ t, step }: { t: Translate; step: number }) {
           )}
         </output>
       </div>
-      <Measurement t={t} />
+      <div id="evidence55" tabIndex={-1}>
+        <Measurement t={t} />
+      </div>
     </div>
   );
 }
@@ -632,7 +635,23 @@ function simulationLink(
         .map(([k, v]) => [k, String(v)]),
     ),
   }).toString();
-  u.hash = "simulation";
+  const current = new URLSearchParams(location.search);
+  for (const key of [
+    "pane",
+    "lock",
+    "collisions",
+    "batchSize",
+    "scope",
+    "chapter",
+    "caption",
+  ])
+    if (current.has(key)) u.searchParams.set(key, current.get(key)!);
+  u.hash =
+    current.get("pane") === "evidence"
+      ? "evidence55"
+      : current.get("pane") === "run"
+        ? "run56"
+        : "simulation";
   return u;
 }
 function Simulation({
@@ -726,7 +745,7 @@ function Simulation({
     const current = new URL(location.href);
     if (
       current.searchParams.get("case") !== caseIds[index] ||
-      current.hash !== "#simulation"
+      !["#simulation", "#run56", "#evidence55"].includes(current.hash)
     )
       return;
     const link = simulationLink(
@@ -741,17 +760,26 @@ function Simulation({
     if (current.href !== link.href)
       history.replaceState(history.state, "", link);
   }, [index, c, t, step, code, duplicate, duplicateAt]);
-  function activateSimulation() {
+  function activateSimulation(event: React.SyntheticEvent) {
+    if ((event.target as Element).closest(".nav56,#evidence55,.lock56")) return;
     const current = new URL(location.href);
     if (
       current.searchParams.get("case") !== caseIds[index] ||
-      current.hash !== "#simulation"
+      !["#simulation", "#run56"].includes(current.hash)
     ) {
-      history.replaceState(
-        null,
-        "",
-        simulationLink(index, c, t, step, code, duplicate, duplicateAt),
+      const next = simulationLink(
+        index,
+        c,
+        t,
+        step,
+        code,
+        duplicate,
+        duplicateAt,
       );
+      next.searchParams.set("pane", "run");
+      next.hash = "run56";
+      history.replaceState(history.state, "", next);
+      window.dispatchEvent(new Event("case-pane"));
     }
   }
   const props = { c, step, t, update };
@@ -801,7 +829,10 @@ function Simulation({
           {shared}
         </button>
       </div>
-      <p className="decision54">{item.summary}</p>
+      <CaseNav t={t} id={caseIds[index]} />
+      <p id="overview56" className="decision54">
+        {item.summary}
+      </p>
       <details className="caseContext54" open={window.innerWidth > 960}>
         <summary>
           {t("Decision & trade-off", "判断と注意点", "Quyết định và đánh đổi")}
@@ -824,6 +855,7 @@ function Simulation({
           ))}
         </details>
       </details>
+      <div id="run56" tabIndex={-1} />
       {index === 0 && (
         <div className="switch">
           {["latest", "date"].map((query, i) => (
@@ -895,7 +927,9 @@ function Simulation({
           {end
             ? t("Replay", "再生", "Chạy lại")
             : failed
-              ? t("Retry job", "再試行", "Thử lại tác vụ")
+              ? c.fault === "notify"
+                ? t("Retry notification", "通知のみ再試行", "Gửi lại thông báo")
+                : t("Retry job", "再試行", "Thử lại tác vụ")
               : conflict
                 ? t("Retry ", "再試行 ", "Thử lại ") + r.second
                 : playing
@@ -977,7 +1011,20 @@ function Simulation({
           }}
         />
       )}
-      {index >= 3 && <Evidence55 t={t} api={index === 4} />}
+      {index === 1 && (
+        <Delivery
+          t={t}
+          frames={frames}
+          step={step}
+          preset={() => {
+            const next = { ...c, fault: "notify" };
+            update(next);
+            move(queueFrames(next).findIndex((x) => x.stage === "failed"));
+          }}
+        />
+      )}
+      {index === 2 && <LockLab t={t} />}
+      {index >= 3 && <Evidence56 t={t} api={index === 4} />}
       {code && (
         <aside>
           <pre>
@@ -1091,7 +1138,11 @@ export function CaseStudies({
             <FiArrowRight className="arrow" />
             <span className="caseNo">0{i + 1}</span>
             <span>
-              <strong>{item.name}</strong>
+              <strong>
+                {i === 2
+                  ? t("Stock locking", "在庫ロック", "Khóa tồn kho")
+                  : item.name}
+              </strong>
               <small>{item.result}</small>
               <span className="try">
                 {t("Try simulation", "試す", "Thử mô phỏng")} →
@@ -1102,7 +1153,7 @@ export function CaseStudies({
       </div>
       <div className="quick55">
         <button id="schema-link55" className="link" onClick={schema}>
-          ERD · {t("Schema design", "DB設計", "Thiết kế dữ liệu")} →
+          {t("Schema & ERD", "DB設計", "Sơ đồ ERD")}&nbsp;↗
         </button>
         <button
           id="coverage-link55"

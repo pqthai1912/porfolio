@@ -104,16 +104,16 @@ export default function PortfolioSections({
   const stats = [
     [
       FiZap,
-      t("30 min → 0.3 sec", "30分 → 0.3秒", "30 phút → 0,3 giây"),
+      t("30 min → 0.3 s", "30分 → 0.3秒", "30 phút → 0,3 giây"),
       t(
-        "SQL query optimization",
+        "SQL optimization",
         "SQLクエリの高速化",
         "Tối ưu một truy vấn SQL",
       ),
       t(
-        "6,000× faster for one query",
-        "対象のクエリを6,000倍に高速化",
-        "Nhanh hơn 6.000 lần",
+        "Historical result · 6,000×",
+        "過去の実績 · 6,000倍",
+        "Dự án trước đây · 6.000×",
       ),
     ],
     [
@@ -168,18 +168,19 @@ export default function PortfolioSections({
                 <b>
                   {projects[i].title}
                   <small>{projects[i].dates}</small>
+                  <span className="tech56">{projects[i].stack}</span>
                   <em>
                     {
                       [
                         t(
-                          "SQL performance · Property API integration",
-                          "SQLの高速化・外部API連携",
-                          "Tối ưu SQL · Đồng bộ dữ liệu bất động sản qua API",
+                          "SQL: 30 min → 0.3 s · Property APIs with up to 3 retries",
+                          "SQL 30分 → 0.3秒・API再試行は最大3回",
+                          "SQL 30 phút → 0,3 giây · API thử lại tối đa 3 lần",
                         ),
                         t(
-                          "CSV imports · Schema design · Background PDF export",
-                          "CSV取り込み・DB設計・PDFの非同期出力",
-                          "Nhập CSV · Thiết kế cơ sở dữ liệu · Xuất PDF chạy nền",
+                          "50k–70k CSV rows · 237-page PDF exports",
+                          "CSV 5万〜7万件・PDF 237ページ",
+                          "CSV 50–70 nghìn dòng · PDF 237 trang",
                         ),
                         t(
                           "I chose locking strategies to protect stock during simultaneous updates.",
@@ -189,8 +190,16 @@ export default function PortfolioSections({
                       ][i]
                     }
                   </em>
+                  {i === 1 && (
+                    <span className="ba56">
+                      {t(
+                        "I worked directly with Japanese business analysts to clarify evaluation rules and design database tables.",
+                        "日本のBAと直接、評価ルールを確認し、テーブルを設計しました。",
+                        "Tôi làm việc trực tiếp với BA Nhật để làm rõ quy tắc đánh giá và thiết kế bảng dữ liệu.",
+                      )}
+                    </span>
+                  )}
                 </b>
-                <span>{projects[i].stack}</span>
               </summary>
               <div className="contributions54">
                 <p>
@@ -264,6 +273,17 @@ export default function PortfolioSections({
             "Tôi tự thiết kế ca kiểm thử từ yêu cầu nghiệp vụ, viết và chạy PHPUnit trên local, xem độ bao phủ mã nguồn và điều tra, khắc phục lỗi.",
           )}
         </p>
+        <ol className="steps56">
+          {t(
+            "Requirements|Test design|Data & mocks|PHPUnit|Debugging|Regression",
+            "要件|テスト設計|データ・モック|PHPUnit|デバッグ|回帰テスト",
+            "Yêu cầu|Thiết kế test|Dữ liệu và mock|PHPUnit|Gỡ lỗi|Hồi quy",
+          )
+            .split("|")
+            .map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+        </ol>
         <div className="practices54">
           {[
             [
@@ -342,8 +362,16 @@ export default function PortfolioSections({
           </p>
         </details>
         <div className="proof">
+          <button className="link" id="tests56" onClick={() => open(3, 1)}>
+            Laravel Data Workflows · PHPUnit ↗
+          </button>
           <button className="link" id="mocking55" onClick={() => setLab(0, 4)}>
-            04 · {t("Mocking", "モック", "Mock")} ↗
+            {t(
+              "Explore dependency mocking",
+              "モックの活用",
+              "Xem cách dùng mock",
+            )}{" "}
+            ↗
           </button>
           {[0, 1, 2].map((i) => (
             <button
@@ -353,10 +381,22 @@ export default function PortfolioSections({
               onClick={() => setLab(i, i === 0 ? 2 : i === 1 ? 0 : undefined)}
             >
               {i === 0
-                ? t("02 · Test design", "02 · テスト設計", "02 · Thiết kế test")
+                ? t(
+                    "View test case design",
+                    "テスト設計を見る",
+                    "Xem thiết kế ca kiểm thử",
+                  )
                 : i === 1
-                  ? t("k6 · Load results", "k6 · 負荷試験", "k6 · Kết quả tải")
-                  : labs[i].title}{" "}
+                  ? t(
+                      "View API load testing",
+                      "k6 · 負荷試験",
+                      "k6 · Kết quả tải",
+                    )
+                  : t(
+                      "Explore invoice validation",
+                      "請求書の検証",
+                      "Kiểm tra hóa đơn",
+                    )}{" "}
               ↗
             </button>
           ))}
@@ -512,7 +552,14 @@ export default function PortfolioSections({
     />
   );
   const experiments = (
-    <Lab key="lab" t={t} engineer={engineer} active={lab} choose={setLab} />
+    <Lab
+      key="lab"
+      t={t}
+      openCase={open}
+      engineer={engineer}
+      active={lab}
+      choose={setLab}
+    />
   );
   return (
     <>
@@ -544,7 +591,7 @@ export default function PortfolioSections({
                   <em>
                     {
                       [
-                        t("Latest record", "最新レコード", "Bản ghi mới nhất"),
+                        t("View SQL case", "SQL事例", "Xem SQL"),
                         t("Explore CSV", "CSV取り込み", "Xem nhập CSV"),
                         t("Queue workflow", "キュー処理", "Quy trình Queue"),
                         t("Mentoring", "育成", "Hướng dẫn"),
