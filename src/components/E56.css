@@ -362,6 +362,12 @@ main .proof55 .compare56 {
     margin-right: 12px;
   }
 }
+.work summary small .teamSize {
+  max-width: 100%;
+  font: inherit;
+  display: inline-block;
+  white-space: nowrap;
+}
 main #experience .work summary .tech56,
 main #experience .work summary .ba56 {
   text-align: left;

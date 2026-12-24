@@ -9,9 +9,9 @@ export function translate(lang: Language) {
   return (en: string, ja: string, vi: string) => ({ en, ja, vi })[lang];
 }
 export type Translate = ReturnType<typeof translate>;
-export const cvFilename = "CV_Dev_PhanQuangThai_PHP_202612.pdf";
+export const cvFilename = "CV_Dev_PhanQuangThai_PHP_20261224.pdf";
 // Keep previously shared CV links working.
-export const cv = import.meta.env.BASE_URL + "CV_PhanQuangThai_PHP_202612.pdf";
+export const cv = import.meta.env.BASE_URL + "CV_PhanQuangThai_PHP_202612.pdf?v=20261224";
 export const github = "https://github.com/pqthai1912";
 export const email = "thaiphan1912@gmail.com";
 export const commands = [
@@ -41,6 +41,8 @@ export function profile(t: Translate) {
     skills: t("Skills", "スキル", "Kỹ năng"),
     contact: t("Contact", "連絡先", "Liên hệ"),
   };
+  const teamSize = (n: number) =>
+    t(`${n} members`, `チーム${n}名`, `${n} thành viên`);
   const projects = [
     {
       name: t("SQL optimization", "SQLの高速化", "Tối ưu SQL"),
@@ -55,6 +57,7 @@ export function profile(t: Translate) {
         "2023年4月〜2025年12月",
         "04/2023 – 12/2025",
       ),
+      teamSize: teamSize(8),
       stack: "CakePHP · MySQL · AWS S3",
       summary: t(
         "I replaced a correlated subquery with ROW_NUMBER() after reviewing the execution plan.",
@@ -99,6 +102,7 @@ export function profile(t: Translate) {
         "2025年12月〜2026年9月",
         "12/2025 – 09/2026",
       ),
+      teamSize: teamSize(11),
       stack: "Laravel · Vue.js · Inertia · dompdf",
       summary: t(
         "I moved a 237-page PDF export to background jobs.",
@@ -159,6 +163,7 @@ export function profile(t: Translate) {
         "2023年9月〜2025年12月",
         "09/2023 – 12/2025",
       ),
+      teamSize: teamSize(7),
       stack: "Laravel · jQuery · MySQL",
       summary: t(
         "Compare two orders competing for the same stock.",

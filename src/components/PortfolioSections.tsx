@@ -167,7 +167,10 @@ export default function PortfolioSections({
               <summary>
                 <b>
                   {projects[i].title}
-                  <small>{projects[i].dates}</small>
+                  <small>
+                    {projects[i].dates}{" "}
+                    <span className="teamSize">· {projects[i].teamSize}</span>
+                  </small>
                   <span className="tech56">{projects[i].stack}</span>
                   <em>
                     {
@@ -653,7 +656,7 @@ export default function PortfolioSections({
           {printed.projects.map((x) => (
             <div key={x.title}>
               <h4>
-                {x.title} · {x.dates}
+                {x.title} · {x.dates} · {x.teamSize}
               </h4>
               <p>{x.printDetail ?? x.detail}</p>
             </div>

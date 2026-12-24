@@ -766,7 +766,7 @@ export default function PortfolioDashboard() {
         {!engineer &&
           !["home", "contact", "lab", "projects"].includes(current) && (
             <div className="dock actions">
-              <a className="gold" href={cv} download>
+              <a className="gold" href={cv} download={cvFilename}>
                 <FiDownload />
                 {download}
               </a>
